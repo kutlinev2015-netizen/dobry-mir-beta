@@ -920,7 +920,87 @@ body.walking #phoneFab,body.inroom #phoneFab{display:none}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')phoneClose()});
 let phScreen = 'home', phSel = null;
-const PH_APPS = [['hub','✨','Активности'],['wishwalk','🧭','Желания'],['ach','🏆','Достижения'],['taxi', '🚕', 'Такси'], ['school', '🎓', 'Автошкола'], ['showroom', '🚗', 'Автосалон'], ['station', '🎫', 'Вокзал'], ['wallet', '💼', 'Кошелёк'], ['games', '🎮', 'Игры'], ['tour', '🏆', 'Викторины'], ['walk', '🚶', 'Гулять'], ['home2', '🏠', 'Мой дом'], ['all', '👥', 'Добрики'], ['map2d', '🗺', '2D-карта'], ['chat', '💬', 'Чат'], ['settings', '⚙️', 'Настройки']];
+const PH_APPS = [['hub','✨','Активности'],['wishwalk','🧭','Желания'],['ach','🏆','Достижения'],['ny','🎅','Новый год'],['taxi', '🚕', 'Такси'], ['school', '🎓', 'Автошкола'], ['showroom', '🚗', 'Автосалон'], ['station', '🎫', 'Вокзал'], ['wallet', '💼', 'Кошелёк'], ['games', '🎮', 'Игры'], ['tour', '🏆', 'Викторины'], ['walk', '🚶', 'Гулять'], ['home2', '🏠', 'Мой дом'], ['all', '👥', 'Добрики'], ['map2d', '🗺', '2D-карта'], ['chat', '💬', 'Чат'], ['settings', '⚙️', 'Настройки']];
+/* 🎅 50 новогодних чудес разложены по разделам телефона */
+const NY_SECTIONS = [['Фестиваль', '🎆', ['fire', 'rocket', 'cracker', 'bell', 'carols', 'song', 'anthem', 'garland']], ['Ёлка и дом', '🎄', ['tree', 'ornament', 'sock', 'hat', 'snowman', 'magnet', 'postcard', 'photo']], ['Сказка и предсказания', '🔮', ['advent', 'letter', 'wish', 'fortune', 'cookie', 'orb', 'story', 'santa', 'deer', 'countdown', 'calendar', 'ticket', 'grand']], ['Погода и свет', '🌌', ['aurora', 'fog', 'night', 'dusk', 'gold', 'day', 'candle', 'snowflake']], ['Зимние забавы', '⛸', ['slide', 'skate', 'hockey', 'ski', 'snowball', 'icepalace', 'icefig', 'starfall', 'bells12', 'mandarin', 'olivie', 'cocoa', 'deeds']]];
+const NY_ITEMS_MAP = { advent: ['🎁','Адвент-окошко','Открыть окошко дня'], letter: ['🎅','Письмо Деду Морозу','Написать письмо'], wish: ['⭐','Желание на 2027','Загадать желание'], bell: ['🔔','Колокольчик','Новогодняя мелодия'], tree: ['🎄','Наряди ёлку','Повесить игрушки'], snowflake: ['❄️','Снежинка-талисман','Поймать снежинку'], candle: ['🕯','Свеча желаний','Зажечь свечу'], aurora: ['🌌','Северное сияние','Вкл/выкл сияние'], fog: ['🌫','Морозный туман','Вкл/выкл туман'], night: ['🌙','Лунная ночь','Ночной свет'], dusk: ['🌇','Зимний закат','Свет заката'], gold: ['🌆','Золотой час','Тёплый свет'], day: ['☀️','Ясный день','Дневной свет'], fire: ['🎆','Салют','Запустить салют'], rocket: ['🚀','Ракета','Запустить ракету'], cracker: ['🧨','Хлопушка','Хлопни!'], sock: ['🧦','Носок с подарком','Заглянуть в носок'], mandarin: ['🍊','Мандаринка','Почистить мандаринку'], olivie: ['🥗','Оливье','Приготовить салат'], cocoa: ['☕','Какао','Сварить какао'], carols: ['🎵','Колядки','Спеть колядки'], song: ['🎶','«В лесу родилась ёлочка»','Новогодняя песня'], fortune: ['🔮','Гадание на 2027','Погадать'], cookie: ['🥠','Печенье с предсказанием','Раскрыть печенье'], orb: ['✨','Магический шар','Спросить шар'], ticket: ['🎟','Счастливый билет','Проверить билет'], story: ['📖','Новогодняя история','Сочинить историю'], deeds: ['📜','Добрые дела','Отметить добрые дела'], countdown: ['⏳','Обратный отсчёт','До Нового 2027'], calendar: ['🗓','Календарь 2027','Месяцы года'], santa: ['🎅','Найди Деда Мороза','Спрятан среди снежинок'], deer: ['🦌','Олень Рудольф','Погладить оленя'], snowman: ['⛄','Снеговик','Слепить снеговика'], slide: ['🛷','Сани с горки','Прокатиться'], skate: ['⛸','Коньки','Круг по катку'], hockey: ['🏒','Хоккей','Бросок по воротам'], ski: ['🎿','Лыжня','Толчок палками'], snowball: ['❄️','Снежок','Бросить снежок'], icepalace: ['🏰','Ледяной дворец','Полюбоваться'], icefig: ['🧊','Ледяная фигура','Посмотреть'], postcard: ['✉️','Открытка с Новым годом','Скопировать текст'], photo: ['📸','Фото в новогодней рамке','Вкл/выкл рамку'], hat: ['🎩','Шапка Деда Мороза','Надеть/снять'], ornament: ['⚪','Ёлочный шарик','Выбрать цвет'], starfall: ['🌟','Звездопад','Загадать под звёздами'], bells12: ['🕰','Бой курантов','12 ударов'], anthem: ['🎼','Гимн года','Торжественная мелодия'], magnet: ['🧲','Магнитик на память','Взять магнитик'], garland: ['🎇','Гирлянда','Вкл/выкл гирлянду'], grand: ['🎉','Большой салют','Финальный салют'] };
+const NY_SECTION_OF = {}; NY_SECTIONS.forEach((s, i) => s[2].forEach(k => { NY_SECTION_OF[k] = i; }));
+function ny50Sherlock() { try { const o = ny50Get(); return NY50.every(x => !!o[x[0]]); } catch (e) { return false; } }
+function phNyList() { const o = ny50Get(); const seen = new Set(); const cnt = NY50.filter(x => o[x[0]]).length; const sher = cnt >= 50;
+  let html = '<div class="h1">🎅 Новый год</div><div class="row">Открыто: <b>' + cnt + ' / 50</b> новогодних чудес.' + (sher ? '<br><b>🕵️ Значок «Сыщик» получен!</b> Все 50 чудес открыты. Сделай скриншот и пришли в <a href="https://t.me/dobrocard_city" target="_blank" rel="noopener" style="color:#FFD21F">ТГК</a> или в комментарии под последним видео — никуда больше не выкладывай.' : '<br>Открой все 50 — получишь значок «Сыщик» 🕵️') + '</div>';
+  NY_SECTIONS.forEach((s, i) => { const keys = [...new Set(s[2])].filter(k => NY_ITEMS_MAP[k] && !seen.has(k)); keys.forEach(k => seen.add(k)); const done = keys.filter(k => o[k]).length;
+    html += '<button class="act" data-ph="nysec" data-s="' + i + '" style="display:flex;justify-content:space-between;align-items:center"><span>' + s[1] + ' ' + esc(s[0]) + '</span><span style="font:700 12px system-ui;color:#FFD21F">' + done + ' / ' + keys.length + '</span></button>'; });
+  html += '<button class="act" data-ph="screen" data-s="home">← Назад</button>';
+  return html; }
+function phNySecHtml(i) { const s = NY_SECTIONS[i]; if (!s) return ''; const o = ny50Get(), keys = [...new Set(s[2])].filter(k => NY_ITEMS_MAP[k]); let html = '<div class="h1">' + s[1] + ' ' + esc(s[0]) + '</div><div class="row">Открыто в разделе: <b>' + keys.filter(k => o[k]).length + ' / ' + keys.length + '</b></div>';
+  keys.forEach(k => { const it = NY_ITEMS_MAP[k], done = !!o[k]; html += '<button class="act" data-ph="nyopen" data-k="' + k + '" style="display:flex;align-items:center;gap:10px;' + (done ? 'background:#1f3a2e' : '') + '"><span style="font-size:24px">' + it[0] + '</span><span><b>' + esc(it[1]) + '</b><small>' + esc(it[2]) + (done ? ' · ✓ открыто' : '') + '</small></span></button>'; });
+  html += '<button class="act" data-ph="screen" data-s="ny">← К разделам</button>'; return html; }
+function phNyOpenSec(i) { phScreen = 'nysec'; phSel = i; const sc = $('phScr'); if (sc) sc.innerHTML = phNySecHtml(i); }
+/* 🏆 100 достижений в телефоне: 12 городских + 50 новогодних + 38 народных */
+const ACH_EXTRA = (() => {
+  const J = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const N = k => { const v = J(k); return typeof v === 'number' ? v : 0; };
+  const A = k => { const v = J(k); return Array.isArray(v) ? v : []; };
+  const W_ = () => { try { return walletGet(); } catch (e) { return { cash: 0, card: 0 }; } };
+  const XP = () => { try { return profGet().xp || 0; } catch (e) { return 0; } };
+  const ST = () => { const s = J('dc_streak'); return s && typeof s === 'object' ? s : {}; };
+  const DY = () => { const s = J('dc_daily'); return s && typeof s === 'object' ? s : {}; };
+  const L = [];
+  const add = (id, ic, name, desc, cond) => L.push([id, ic, name, desc, cond]);
+  add('snow_1', '❄️', 'Снежок в цель', 'Набрать 1 очко в «Снежном тире»', () => N('dc_snow_best') >= 1);
+  add('snow_10', '⛄', 'Снежный снайпер', 'Набрать 10 очков в «Снежном тире»', () => N('dc_snow_best') >= 10);
+  add('snow_20', '🎯', 'Снежный ас', '20 очков в «Снежном тире»', () => N('dc_snow_best') >= 20);
+  add('mem_1', '🃏', 'Найди пару', 'Собрать все пары в «Памяти»', () => N('dc_mem_best') > 0);
+  add('mem_16', '🧠', 'Отличная память', 'Собрать «Память» за 16 ходов или меньше', () => { const m = N('dc_mem_best'); return m > 0 && m <= 16; });
+  add('egg_1', '🔎', 'Первый след', 'Найти 1 пасхалку', () => A('dc_eggs').length >= 1);
+  add('egg_3', '🕵️', 'Охотник за пасхалками', 'Найти 3 пасхалки', () => A('dc_eggs').length >= 3);
+  add('egg_5', '🏅', 'Главный сыщик', 'Найти все 5 пасхалок', () => A('dc_eggs').length >= 5);
+  add('new_1', '🖥', 'Нашёл сервер', 'Найти 1 сервер агента', () => A('dc_new').length >= 1);
+  add('new_3', '🏗', 'Архитектор дня', 'Найти все 3 сервера агента', () => A('dc_new').length >= 3);
+  add('quiz_3', '🧭', 'Найди соседа', '3+ очка в игре «Найди соседа»', () => N('dc_quiz') >= 3);
+  add('quiz_10', '🗺', 'Знаток города', '10+ очков в «Найди соседа»', () => N('dc_quiz') >= 10);
+  add('cour_3', '📦', 'Курьер добра', 'Доставить 3 посылки за рейс', () => N('dc_courier') >= 3);
+  add('cour_6', '🚚', 'Быстрый курьер', 'Доставить 6 посылок за рейс', () => N('dc_courier') >= 6);
+  add('cour_10', '📮', 'Лучший доставщик', 'Доставить 10 посылок за рейс', () => N('dc_courier') >= 10);
+  add('taxi_5', '🚕', 'Таксист', '5+ очков в «Добро-Такси»', () => N('dc_taxi') >= 5);
+  add('raid_1', '🛡', 'Защитник дома', 'Победить Трояна в рейде', () => N('dc_raid') >= 1);
+  add('spark_5', '✨', 'Ловец искр', '5+ искр в игре «Искры»', () => N('dc_spark') >= 5);
+  add('biz_1', '🏪', 'Первый бизнес', 'Открыть свой бизнес', () => N('dc_biz_best') >= 1);
+  add('biz_50', '🏬', 'Бизнесмен', 'Доход бизнеса 50+ ДК', () => N('dc_biz_best') >= 50);
+  add('biz_200', '🏭', 'Магнат', 'Доход бизнеса 200+ ДК', () => N('dc_biz_best') >= 200);
+  add('cash_1500', '💵', 'Накопления', '1500+ ДК наличными', () => W_().cash >= 1500);
+  add('cash_3000', '💰', 'Богач', '3000+ ДК наличными', () => W_().cash >= 3000);
+  add('card_3000', '💳', 'Банковский счёт', '3000+ ДК на карте', () => W_().card >= 3000);
+  add('total_5000', '🏦', 'Капитал', '5000+ ДК всего', () => { const w = W_(); return w.cash + w.card >= 5000; });
+  add('total_10000', '💎', 'Сокровище', '10000+ ДК всего', () => { const w = W_(); return w.cash + w.card >= 10000; });
+  add('xp_100', '🌱', 'Новичок', '100+ XP', () => XP() >= 100);
+  add('xp_300', '🌿', 'Опытный', '300+ XP', () => XP() >= 300);
+  add('xp_600', '🌳', 'Мастер', '600+ XP', () => XP() >= 600);
+  add('xp_1000', '🏆', 'Легенда', '1000+ XP', () => XP() >= 1000);
+  add('streak_2', '🔥', 'Два дня подряд', 'Заходить в игру 2 дня подряд', () => (ST().n || 0) >= 2);
+  add('streak_7', '⭐', 'Неделя в городе', 'Заходить 7 дней подряд', () => (ST().n || 0) >= 7);
+  add('daily_1', '🎁', 'Сундук открыт', 'Открыть ежедневный сундук', () => !!DY().d);
+  add('daily_3', '📦', 'Серия сундуков', 'Открыть сундук 3 дня подряд', () => (DY().n || 0) >= 3);
+  add('shop_1', '🛍', 'Покупатель', 'Купить что-нибудь в лавке', () => A('dc_shop').length >= 1);
+  add('shop_3', '🎖', 'Коллекционер титулов', '3 покупки в лавке', () => A('dc_shop').length >= 3);
+  add('fav_1', '⭐', 'В избранном', 'Добавить дом в избранное', () => A('dc_fav').length >= 1);
+  add('fav_5', '💛', 'Коллекционер домов', '5 домов в избранном', () => A('dc_fav').length >= 5);
+  return L;
+})();
+function ach100All() { const ny = ny50Get(), got = new Set(achGet()), out = [];
+  ACH_LIST.forEach(a => out.push({ id: a[0], ic: a[1], name: a[2], desc: a[3], on: got.has(a[0]) }));
+  NY50.forEach(x => out.push({ id: 'ny_' + x[0], ic: x[1], name: x[2], desc: 'Новогоднее чудо: ' + x[3], on: !!ny[x[0]] }));
+  ACH_EXTRA.forEach(a => { let on = false; try { on = !!a[4](); } catch (e) {} out.push({ id: a[0], ic: a[1], name: a[2], desc: a[3], on }); });
+  return out; }
+function ach100Progress() { const a = ach100All(); let n = 0; a.forEach(x => { if (x.on) n++; }); return { n, total: a.length }; }
+function phAchList() { const all = ach100All(), prog = ach100Progress(), n = prog.n, total = prog.total, allDone = n >= total, sher = ny50Sherlock();
+  const row = a => '<div class="row" style="display:flex;gap:8px;align-items:center;padding:8px 10px;margin:4px 0;' + (a.on ? 'background:#1f3a2e' : '') + '"><span style="font-size:20px;flex:none;filter:' + (a.on ? 'none' : 'grayscale(1);opacity:.5') + '">' + a.ic + '</span><span><b>' + esc(a.name) + '</b><small style="display:block;color:#9fb2e6;font:600 11px system-ui">' + esc(a.desc) + (a.on ? ' · ✅ получено' : '') + '</small></span></div>';
+  let h = '<div class="h1">🏆 Достижения</div><div class="row">Открыто: <b>' + n + ' из ' + total + '</b>' + (sher ? '<br>🕵️ Значок «Сыщик» — за все 50 новогодних чудес' : '') + '</div>';
+  if (allDone) h += '<div class="row" style="background:#2c3f1a"><b>🏅 Все ' + total + ' достижений собраны! Ты получил значок «Легенда Доброго мира»!</b><br>Сделай скриншот и пришли его в <a href="https://t.me/dobrocard_city" target="_blank" rel="noopener" style="color:#FFD21F">ТГК</a> или в комментарии под последним видео — и получишь значок. Никуда больше не выкладывай.</div>';
+  else h += '<div class="row">Собери все ' + total + ' достижений — за это дают значок «Легенда Доброго мира». Пришли скрин в ТГК или в комментарии под последним видео. Никуда больше не выкладывай.</div>';
+  h += '<div class="h1" style="font-size:14px">Получено (' + n + ')</div>' + (all.filter(a => a.on).map(row).join('') || '<div class="row">Пока ни одного — загляни в «🎅 Новый год»!</div>');
+  h += '<div class="h1" style="font-size:14px">Ещё не получено (' + (total - n) + ')</div>' + all.filter(a => !a.on).map(row).join('');
+  h += '<button class="act" data-ph="screen" data-s="home">← Назад</button>'; return h; }
 function phoneOpen(s) { phScreen = s || 'home'; paintPhone(); const t = $('phTime'); if (t) t.textContent = new Date().toTimeString().slice(0, 5); $('phone').classList.add('on'); }
 function phoneClose() { $('phone').classList.remove('on'); }
 function taxiDestList() {
@@ -940,6 +1020,13 @@ function paintPhone() {
     if (walk) apps = apps.concat([['skin', '🎨', 'Скин']]);
     h += '<div class="row">ДК — игровые очки. Прогресс хранится на этом устройстве.</div><div class="h1">📱 Телефон</div><div class="apg">' + apps.map(a => `<button data-ph="app" data-a="${a[0]}"><i>${a[1]}</i>${a[2]}</button>`).join('') + '</div>';
     h += '<div class="row">💵 Наличные: <b>' + walletGet().cash + ' ДК</b> · 💳 Карта: <b>' + walletGet().card + ' ДК</b></div>';
+    { const ap = ach100Progress(), sher = ny50Sherlock(); if (sher || ap.n >= ap.total) h += '<div class="row">🏅 Значки: ' + [sher ? '🕵️ Сыщик' : '', ap.n >= ap.total ? '🏆 Легенда Доброго мира' : ''].filter(Boolean).join(' · ') + '</div>'; }
+  } else if (phScreen === 'ny') {
+    h += phNyList();
+  } else if (phScreen === 'nysec') {
+    scr.innerHTML = phNySecHtml(phSel); return;
+  } else if (phScreen === 'ach') {
+    h += phAchList();
   } else if (phScreen === 'taxi') {
     h += '<div class="h1">🚕 Такси «Добрый мир»</div><div class="row">' + walletLine() + '<br><small>Поездка по городу — 30 ДК.</small></div>';
     for (const d of taxiDestList()) h += `<button class="act" data-ph="taxiSel" data-d="${d.id}">${esc(d.name)}<small>${esc(d.sub || '')}</small></button>`;
@@ -983,11 +1070,15 @@ document.addEventListener('click', e => {
   if (a === 'close') return phoneClose();
   if (a === 'home') return phoneOpen('home');
   if (a === 'screen') return phoneOpen(b.dataset.s);
+  if (a === 'nysec') return phNyOpenSec(+b.dataset.s);
+  if (a === 'nyopen') { const it = (typeof NY50 !== 'undefined') && NY50.find(x => x[0] === b.dataset.k); if (it) { phoneClose(); it[4](it[0]); } return; }
   if (a === 'app') {
     const k = b.dataset.a;
     if (k === 'taxi') return phoneOpen('taxi');
     if (k === 'wallet') return phoneOpen('wallet');
     if (k === 'settings') return phoneOpen('settings');
+    if (k === 'ny') return phoneOpen('ny');
+    if (k === 'ach') return phoneOpen('ach');
     phoneClose();
     if (k === 'school') dlOpen();
     else if (k === 'showroom') asOpen();
@@ -2057,7 +2148,7 @@ function achShow() {
   $('achB').innerHTML = '<div style="font:700 13px system-ui;margin:0 0 8px">Открыто: <b>' + got.length + ' из ' + ACH_LIST.length + '</b></div>' + ACH_LIST.map(a => { const u = got.includes(a[0]); return '<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;margin:6px 0;border-radius:12px;background:' + (u ? '#e8f7ee' : '#f3f4fa') + '"><span style="font-size:22px;filter:' + (u ? 'none' : 'grayscale(1);opacity:.45') + '">' + a[1] + '</span><span><b>' + esc(a[2]) + '</b><small style="display:block;color:#667;font:600 12px system-ui">' + esc(a[3]) + (u ? ' · ✅ получено' : '') + '</small></span></div>'; }).join('');
   d.showModal();
 }
-$('achBtn').onclick = achShow;
+$('achBtn').onclick = () => { if (typeof phoneOpen === 'function') phoneOpen('ach'); else achShow(); };
 // ---- ❄️ «Снежный тир»: 20 секунд, кликай по снеговикам и получай монеты ----
 let sbTimer = null, sbScore = 0, sbT = 0;
 function snowballStop() { if (sbTimer) { clearInterval(sbTimer); sbTimer = null; } const o = $('snowball'); if (o) o.remove(); }
@@ -2239,7 +2330,7 @@ function newsOpen() {
     '🏙 В Добром мире <b>' + R.length + '</b> добриков и <b>' + L.length + '</b> ориентиров' + (D.buildings ? ' · зданий: <b>' + D.buildings + '</b>' : '') + '.',
     '⭐ Почётные добрики: ' + (esc(hon) || '—') + '.',
     '❄️ Зима в городе: идёт снег, работают каток, колесо обозрения и снежная горка, над горами летает дирижабль «С НОВЫМ 2027 ГОДОМ!».',
-    '🏆 Твои успехи: достижений <b>' + achGet().length + ' из ' + ACH_LIST.length + '</b>, уровень <b>' + levelOf(profGet().xp) + '</b>, рекорд «Снежного тира» — <b>' + (LS.get('dc_snow_best', 0) || 0) + '</b>.',
+    '🏆 Твои успехи: достижений <b>' + ach100Progress().n + ' из ' + ach100Progress().total + '</b>, уровень <b>' + levelOf(profGet().xp) + '</b>, рекорд «Снежного тира» — <b>' + (LS.get('dc_snow_best', 0) || 0) + '</b>.',
     '🆕 Что нового: 20 активностей в «✨ Центре активностей» — сундук, задания, колесо фортуны, письмо Деду Морозу, викторина, «Найди пару», кино-тур, погода и сияние, время суток, случайный дом, избранное, новости, лавка, профиль, открытка, салют, фоторежим, компас, мини-карта и опыт с уровнями.'
   ];
   showDialog('newsD', '<h2>📰 Новости Доброго мира</h2>' + items.map(t => '<div style="' + CARD_CSS + '">' + t + '</div>').join('') + closeBtn());
@@ -2262,7 +2353,7 @@ let profAv = null;
 function profileView() {
   const p = profGet(), eq = localStorage.getItem('dc_title') || ''; profAv = p.av;
   const avs = AVATARS.map(a => '<button type="button" data-av="' + a + '" style="font-size:22px;border-radius:12px;border:2px solid ' + (p.av === a ? '#FFD21F' : 'transparent') + ';background:#f3f4fa;padding:4px 6px;cursor:pointer">' + a + '</button>').join('');
-  showDialog('profileD', '<h2>🪪 Профиль игрока</h2><div style="' + CARD_CSS + '">Имя: <input id="profName" value="' + esc(p.name || 'Гость') + '" maxlength="20" style="border:1px solid #ccd;border-radius:8px;padding:5px 8px;font:600 14px system-ui;width:60%"><br>Аватар:<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' + avs + '</div></div><div style="' + CARD_CSS + '">🏅 Уровень: <b>' + levelOf(p.xp) + '</b> · <b>' + (p.xp || 0) + ' XP</b><br>🏆 Достижения: <b>' + achGet().length + ' из ' + ACH_LIST.length + '</b><br>⭐ Избранное: <b>' + favGet().length + '</b><br>🎖 Титул: <b>' + (titleName(eq) || '—') + '</b><br>💵 Наличные: <b>' + walletGet().cash + ' ДК</b> · 💳 Карта: <b>' + walletGet().card + ' ДК</b><br>⛄ Рекорд тира: <b>' + (LS.get('dc_snow_best', 0) || 0) + '</b> · 🃏 Память: <b>' + (LS.get('dc_mem_best', 0) || 0) + '</b> ходов</div><button id="profSave" type="button" style="display:block;width:100%;' + B_CSS + ';padding:12px">Сохранить профиль</button>' + closeBtn());
+  showDialog('profileD', '<h2>🪪 Профиль игрока</h2><div style="' + CARD_CSS + '">Имя: <input id="profName" value="' + esc(p.name || 'Гость') + '" maxlength="20" style="border:1px solid #ccd;border-radius:8px;padding:5px 8px;font:600 14px system-ui;width:60%"><br>Аватар:<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' + avs + '</div></div><div style="' + CARD_CSS + '">🏅 Уровень: <b>' + levelOf(p.xp) + '</b> · <b>' + (p.xp || 0) + ' XP</b><br>🏆 Достижения: <b>' + ach100Progress().n + ' из ' + ach100Progress().total + '</b><br>⭐ Избранное: <b>' + favGet().length + '</b><br>🎖 Титул: <b>' + (titleName(eq) || '—') + '</b><br>💵 Наличные: <b>' + walletGet().cash + ' ДК</b> · 💳 Карта: <b>' + walletGet().card + ' ДК</b><br>⛄ Рекорд тира: <b>' + (LS.get('dc_snow_best', 0) || 0) + '</b> · 🃏 Память: <b>' + (LS.get('dc_mem_best', 0) || 0) + '</b> ходов</div><button id="profSave" type="button" style="display:block;width:100%;' + B_CSS + ';padding:12px">Сохранить профиль</button>' + closeBtn());
   document.querySelectorAll('#profileD [data-av]').forEach(b => b.onclick = () => { profAv = b.dataset.av; document.querySelectorAll('#profileD [data-av]').forEach(x => x.style.borderColor = x.dataset.av === profAv ? '#FFD21F' : 'transparent'); });
   $('profSave').onclick = () => { const p2 = profGet(); p2.name = (($('profName').value || '').trim() || 'Гость').slice(0, 20); p2.av = profAv || '😀'; profSave(p2); toast('🪪 Профиль сохранён'); renderLvl(); };
 }
@@ -2356,7 +2447,7 @@ function hubGo(k) {
 function hubOpen() {
   phoneClose();if(walk)walkStop();if(inRoom)exitRoom(true);cinemaStop();closeCard();
   const p = profGet();
-  showDialog('hubD', '<h2>✨ Центр активностей</h2><div style="' + CARD_CSS + '">20 активностей · Прогресс хранится только в этом браузере. ДК — игровые очки, без оплаты и вывода. · Уровень: <b>' + levelOf(p.xp) + '</b> · XP: <b>' + (p.xp || 0) + '</b> · Достижения: <b>' + achGet().length + '/' + ACH_LIST.length + '</b></div><div id="hubGrid">' + HUB_ITEMS.map(h => '<button type="button" data-hub="' + h[0] + '"><i>' + h[1] + '</i><span><b>' + h[2] + '</b><small>' + h[3] + '</small></span></button>').join('') + '</div>' + closeBtn());
+  showDialog('hubD', '<h2>✨ Центр активностей</h2><div style="' + CARD_CSS + '">20 активностей · Прогресс хранится только в этом браузере. ДК — игровые очки, без оплаты и вывода. · Уровень: <b>' + levelOf(p.xp) + '</b> · XP: <b>' + (p.xp || 0) + '</b> · Достижения: <b>' + ach100Progress().n + '/' + ach100Progress().total + '</b></div><div id="hubGrid">' + HUB_ITEMS.map(h => '<button type="button" data-hub="' + h[0] + '"><i>' + h[1] + '</i><span><b>' + h[2] + '</b><small>' + h[3] + '</small></span></button>').join('') + '</div>' + closeBtn());
   document.querySelectorAll('#hubD [data-hub]').forEach(b => b.onclick = () => { const k = b.dataset.hub; document.querySelectorAll('dialog[open]').forEach(d => d.close()); hubGo(k); });
 }
 $('hubBtn').onclick = hubOpen;
@@ -2462,7 +2553,9 @@ function ny50Mark(k) { const o = ny50Get(); if (o[k]) return false; o[k] = 1; ny
 function ny50Reward(k, cash, xp) { const first = ny50Mark(k); if (first) { if (cash) { const w = walletGet(); w.cash += cash; walletSave(w); } if (xp) xpAdd(xp); try { beep(880, .07, 'triangle'); } catch (e) {} } return first; }
 function ny50Show(t, h) { return showDialog('ny50Item', '<h2>' + t + '</h2>' + h + '<button type="button" class="ny50list" style="display:block;width:100%;margin:8px 0 0;' + G_CSS + ';padding:10px">🎅 К списку чудес</button>' + closeBtn()); }
 function ny50GoBtn(txt) { return '<button type="button" id="nyGo" style="' + NY50_BTN + '">' + txt + '</button>'; }
-function ny50Badge() { const g = $('ny50Grid'); if (!g) return; const o = ny50Get(); g.querySelectorAll('[data-nk]').forEach(b => { const d = !!o[b.dataset.nk]; b.classList.toggle('d', d); const em = b.querySelector('em'); if (em) em.style.display = d ? '' : 'none'; }); const c = $('ny50Count'); if (c) c.textContent = Object.keys(o).length + ' / 50'; }
+function ny50Badge() { const o = ny50Get(); const cnt = NY50.filter(x => !!o[x[0]]).length; const g = $('ny50Grid'); if (g) g.querySelectorAll('[data-nk]').forEach(b => { const d = !!o[b.dataset.nk]; b.classList.toggle('d', d); const em = b.querySelector('em'); if (em) em.style.display = d ? '' : 'none'; }); const c = $('ny50Count'); if (c) c.textContent = cnt + ' / 50';
+  try { if (cnt >= 50 && !localStorage.getItem('dc_ny_sherlock')) { localStorage.setItem('dc_ny_sherlock', '1'); setTimeout(() => toast('🕵️ Значок «Сыщик»! Все 50 новогодних чудес открыты!'), 1200); } } catch (e) {}
+  if (typeof phScreen !== 'undefined' && phScreen === 'ny' && $('phone') && $('phone').classList.contains('on')) paintPhone(); }
 function ny50Open() {
   if (typeof phoneClose === 'function') phoneClose();
   const o = ny50Get();
