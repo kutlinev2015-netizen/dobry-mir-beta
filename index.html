@@ -139,6 +139,7 @@ body.ny-frame::after{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 #nyHat{position:fixed;left:8px;top:8px;font-size:38px;z-index:88;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));display:none}
 body.ny-hat #nyHat{display:block}
 
+#marsUi{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:47;width:min(560px,calc(100% - 20px));background:rgba(24,12,10,.88);border:1px solid rgba(255,170,120,.45);border-radius:18px;padding:10px 12px;color:#fff;font:700 13px system-ui;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}body.mars-mode #marsUi{display:block}body.mars-mode #roomT{display:none}body.mars-mode #nv,body.mars-mode #nySnow,body.mars-mode #nyStars,body.mars-mode #nyGarland{display:none!important}#marsHead{font:800 14px system-ui;color:#FFD21F;margin-bottom:6px}#marsDcs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#marsDcs button{flex:1 1 150px;border:0;border-radius:14px;padding:9px 10px;font:800 13px system-ui;cursor:pointer;background:linear-gradient(180deg,#fff3e0,#ffd9b0);color:#3a1c0a}#marsDcs button small{display:block;font:600 11px system-ui;color:#7a4a2a;margin-top:2px}#marsProg{margin-top:7px;font:700 12px system-ui;color:#ffd9c2}
 </style></head><body>
 <canvas id="c"></canvas><div id="labels"></div>
 <div class="panel">
@@ -172,6 +173,7 @@ body.ny-hat #nyHat{display:block}
 <div id="walk"><div id="wtop"><button id="wExit">← Выйти</button><button id="wSnd" aria-label="Звук">🔊</button><button id="wPhone" aria-label="Телефон">📱</button><button id="wSkin" aria-label="Редактор скина">🎨 Скин</button><a href="https://t.me/dobrocard_city" target="_blank" rel="noopener"><button>💬 Чат</button></a></div>
 <div id="wstat"></div><canvas id="mini" width="220" height="220"></canvas><div id="joy" aria-label="Джойстик: вперёд, назад, повороты"><i></i></div><div id="says"><button data-e="0">👋</button><button data-e="1">🏡</button><button data-e="3">🎉</button><button id="emoBtn">💬</button><button id="intBtn">🎯</button></div><div id="bub"></div><div id="mpls"></div><div id="emo" class="mpp" hidden></div><div id="intp" class="mpp" hidden><b>Мои интересы (до 3)</b><div id="intl"></div><button class="mpx">Готово</button></div><div id="pmenu" class="mpp" hidden><b id="pmN"></b><button id="pmInv">🏠 Позвать в гости</button><button id="pmWave">👋 Помахать</button><button id="pmHide">🙈 Скрыть этого игрока</button><button class="mpx">Закрыть</button></div><div id="invd" class="mpp" hidden><b id="invT"></b><button id="invY">✅ Пойти</button><button id="invN">Нет, спасибо</button></div><div id="wskin" hidden><h3>🎨 Мой скин</h3><p class="sknote">Выбери цвета — персонаж изменится сразу. Скин запомнится на этом устройстве.</p><div id="skRows"></div><div class="skacts"><button id="skRand" type="button">🎲 Случайный</button><button id="skReset" type="button">↺ Как было</button><button id="skDone" type="button">Готово</button></div></div></div>
 <div id="roomUi"><button id="roomExit">← Выйти из дома</button><div id="roomT"></div></div>
+<div id="marsUi"><div id="marsHead">🔴 Марс · дата-центры ИИ Доброго мира</div><div id="marsDcs"><button type="button" data-mars-dc="1">🏭 Дата-центр №1<small>обучение ИИ</small></button><button type="button" data-mars-dc="2">🏭 Дата-центр №2<small>ускорение ИИ</small></button></div><div id="marsProg"></div></div>
 <div id="cityUi"><button id="cityExit">← Выйти из дома</button><div id="cityT"></div></div>
 <div id="wishWalk"><div class="wwh"><span id="wwStep"></span><span id="wwName"></span><button id="wwX" aria-label="Закрыть">✕</button></div><div id="wwWant"></div><div id="wwBtns"><button type="button" data-ww="prev">◀ Назад</button><button type="button" data-ww="next">Далее ▶</button><button type="button" data-ww="home">🏠 Мой дом</button><button type="button" data-ww="link">🔗 Ссылка для друзей</button></div></div>
 <button id="photoExit" type="button">📷 Выйти из фоторежима (Esc)</button>
@@ -492,6 +494,8 @@ renderer.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot
   ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
   if (raid) { raidTap(e.clientX, e.clientY); return; }
   if (quiz) { if (quiz.wait) { const h = ray.intersectObjects(W.world.children, true)[0]; if (h) quizGuess(W.world.worldToLocal(h.point.clone())); } return; }
+  if (inRoom && inRoom.ev === 'mars') { for (const h_ of ray.intersectObjects(evG.mars.children, true)) { let n_ = h_.object; while (n_ && n_.userData.marsDc === undefined) n_ = n_.parent; if (n_ && n_.userData.marsDc) { marsOpenDc(n_.userData.marsDc); return; } } return; }
+  if (!inRoom && marsRocketG) { if (ray.intersectObjects([marsRocketG], true).length) { enterMars(); return; } }
   { const h0 = ray.intersectObjects(W.world.children, true)[0]; if (h0) { const lp = W.world.worldToLocal(h0.point.clone()); eggHit(lp); if (newHit(lp)) return; } }
   for (const h of ray.intersectObjects(W.world.children, true)) { let n = h.object; while (n && n.userData.rid === undefined) n = n.parent; if (n) { open(byId.get(n.userData.rid)); return; } } });
 
@@ -548,10 +552,10 @@ $('zh').onclick = () => { closeCityView(); wishWalkHide(); closeCard(); const o 
 $('hint').textContent = matchMedia('(pointer:coarse)').matches ? '☝️ Крути одним пальцем · ✌️ двумя — приближай и двигай' : '🖱 Левая кнопка — крутить · колесо — приближать · правая — двигать';
 setTimeout(() => $('hint').classList.add('off'), 6000);
 const districts = Object.keys(D.centers).filter(k => D.residents.some(r => r.district === k));
-$('chips').innerHTML = (D.state ? `<button class="chip" data-d="state">🌍 Состояние мира ${D.state.index}%</button>` : '') + (D.newyear ? '<button class="chip" data-d="tree">🎄 Ёлка добра</button>' : '') + '<a class="chip" href="/sim/" style="text-decoration:none">🧪 Два города</a><button class="chip" data-d="eggs">🔎 Пасхалки</button><button class="chip" data-d="deeds">💛 Добрые дела</button><button class="chip" data-d="rec">📮 Приёмная</button><button class="chip" data-d="*">🗺 Весь Добрый мир</button><button class="chip" data-d="first">🏅 Первые 10</button><button class="chip" data-d="walk">🚶 Гулять</button><button class="chip" data-d="sp">🚀 Космодром</button><button class="chip" data-d="moon">🌕 Луна</button><button class="chip" data-d="village">🚂 Деревня</button>' + districts.map(k => `<button class="chip" data-d="${k}">${k}</button>`).join('');
+$('chips').innerHTML = (D.state ? `<button class="chip" data-d="state">🌍 Состояние мира ${D.state.index}%</button>` : '') + (D.newyear ? '<button class="chip" data-d="tree">🎄 Ёлка добра</button>' : '') + '<a class="chip" href="/sim/" style="text-decoration:none">🧪 Два города</a><button class="chip" data-d="eggs">🔎 Пасхалки</button><button class="chip" data-d="deeds">💛 Добрые дела</button><button class="chip" data-d="rec">📮 Приёмная</button><button class="chip" data-d="*">🗺 Весь Добрый мир</button><button class="chip" data-d="first">🏅 Первые 10</button><button class="chip" data-d="walk">🚶 Гулять</button><button class="chip" data-d="sp">🚀 Космодром</button><button class="chip" data-d="moon">🌕 Луна</button><button class="chip" data-d="mars">🔴 Марс</button><button class="chip" data-d="village">🚂 Деревня</button>' + districts.map(k => `<button class="chip" data-d="${k}">${k}</button>`).join('');
 // гостевой житель (без карточки): стартует у площади, ходит по улицам, как и житель с карточки
 function walkVisitor() { const p = W.person(); p.scale.setScalar(W.PS); const g = new THREE.Group(), o = { g, p, front: new THREE.Vector3(-9, 0, 9), r: { nick: 'гость' }, temp: true }; W.world.add(p); p.position.copy(o.front); walkStart(o); }
-$('chips').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'walk') return walkVisitor(); if (b.dataset.d === 'courier') { walkVisitor(); return courierStart(); } if (b.dataset.d === 'spark') { walkVisitor(); return sparkStart(); } if (b.dataset.d === 'quiz') return quizStart(); if (b.dataset.d === 'eggs') return eggsShow(); if (b.dataset.d === 'new') return newShow(); if (b.dataset.d === 'deeds') return deedsShow(); if (b.dataset.d === 'state') return stateShow(); if (b.dataset.d === 'tree') { treeFly(); return treeShow(); } if (b.dataset.d === 'rec') return recShow();
+$('chips').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'mars') return enterMars(); if (b.dataset.d === 'walk') return walkVisitor(); if (b.dataset.d === 'courier') { walkVisitor(); return courierStart(); } if (b.dataset.d === 'spark') { walkVisitor(); return sparkStart(); } if (b.dataset.d === 'quiz') return quizStart(); if (b.dataset.d === 'eggs') return eggsShow(); if (b.dataset.d === 'new') return newShow(); if (b.dataset.d === 'deeds') return deedsShow(); if (b.dataset.d === 'state') return stateShow(); if (b.dataset.d === 'tree') { treeFly(); return treeShow(); } if (b.dataset.d === 'rec') return recShow();
   if (b.dataset.d === 'village') { enterEvent('village', ''); $('roomT').textContent = 'Добрая деревня · за тоннелем у вокзала'; camera.position.set(0, Y0 + 105, 135); controls.target.set(0, Y0, 6); Object.assign(controls, { maxDistance: 190 }); controls.update(); return; }
   if (b.dataset.d === 'sp' || b.dataset.d === 'moon') { closeCard(); const sp = b.dataset.d === 'sp'; fetch('flight.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(P => {  // серия 12: лайнер DOBRO ONE, космодром и Луна
       enterEvent(sp ? 'spaceport' : 'space', '', P); $('roomT').textContent = sp ? 'Космодром Доброго мира · найди свой ник в иллюминаторе' : 'Луна · добрые дата-центры';
@@ -1851,6 +1855,40 @@ function buildEvent(kind, host, nicks) { const g = new THREE.Group(); g.position
       EV.space_ = { core, rings };
     }
     EV[kind] = { g, liner, ufos, fans, sp: EV.space_ };
+  } else if (kind === 'mars') {  // 🔴 Марс: два дата-центра ИИ Доброго мира и обучение ИИ
+    const glowM = c => new THREE.MeshBasicMaterial({ color: c });
+    const st = new Float32Array(3200 * 3); for (let i = 0; i < 3200; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = 1500, q = Math.sqrt(1 - u * u); st.set([Math.cos(a) * q * r, Math.abs(u) * r * .9 + 40, Math.sin(a) * q * r], i * 3); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(st, 3)); g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffe9d6', size: 2.2, sizeAttenuation: false })));
+    add(new THREE.SphereGeometry(56, 32, 22), new THREE.MeshStandardMaterial({ map: tx(512, 256, (c, w, h) => { c.fillStyle = '#1f5fbf'; c.fillRect(0, 0, w, h); c.fillStyle = '#3f9a4a'; for (let i = 0; i < 18; i++) { c.beginPath(); c.ellipse((i * 97) % w, 30 + (i * 53) % (h - 60), 36 + (i % 3) * 22, 20 + (i % 2) * 16, i, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.78)'; for (let i = 0; i < 22; i++) { c.beginPath(); c.ellipse((i * 61) % w, (i * 37) % h, 24 + (i % 4) * 12, 6 + (i % 3) * 4, 0, 0, 7); c.fill(); } }), roughness: .8 }), -230, 240, -640);
+    add(new THREE.SphereGeometry(60, 32, 22), new THREE.MeshBasicMaterial({ color: '#6fb6ff', transparent: true, opacity: .18, side: THREE.BackSide }), -230, 240, -640);
+    add(C(560, 560, .9, 72), M('#B0472A', { roughness: 1 }), 0, -.45, 0);
+    add(C(170, 170, .24, 48), M('#C25A36', { roughness: 1 }), 0, .04, 10);
+    for (let i = 0; i < 64; i++) { const a = i * 2.17, r = 55 + (i * 53) % 320, x = Math.cos(a) * r, z = Math.sin(a) * r, rr = 5 + (i % 7) * 3.4; if (Math.hypot(x, z) < 128) continue; add(C(rr, rr * 1.18, .8, 18), M(i % 2 ? '#8E3419' : '#97391C', { roughness: 1 }), x, .35, z); }
+    for (let i = 0; i < 46; i++) { const a = i * 1.71, r = 60 + (i * 41) % 230, x = Math.cos(a) * r, z = 20 + Math.sin(a) * r; if (Math.abs(x) < 118 && z > -60 && z < 86) continue; add(new THREE.DodecahedronGeometry(2 + (i % 4) * 1.5, 0), M(i % 2 ? '#8B3E24' : '#773018', { roughness: 1 }), x, 1.2 + (i % 3) * .5, z); }
+    add(B(14, .12, 120), M('#8A3A20', { roughness: 1 }), 0, .06, 24);  // дорожка к дата-центрам
+    const dcBuild = (n, x, col) => { const d = new THREE.Group(); d.position.set(x, 0, -8); d.userData.marsDc = n; g.add(d);
+      add(B(48, 16, 26), M('#2B3140', { metalness: .6, roughness: .4 }), 0, 8, 0, d);
+      add(B(50, 1.2, 28), M('#3C4558', { metalness: .5, roughness: .4 }), 0, 16.4, 0, d);
+      for (let r_ = 0; r_ < 3; r_++) for (let c_ = 0; c_ < 12; c_++) { const on = (r_ + c_ + n) % 3 !== 0; add(B(2.4, 2.2, .3), M(on ? col : '#182030', { emissive: on ? col : '#000000', emissiveIntensity: on ? 1.7 : 0 }), -20 + c_ * 3.65, 4.4 + r_ * 3.4, 13.15, d); }
+      add(B(48.4, .6, .4), glowM(col), 0, 1.1, 13.2, d); add(B(48.4, .4, .4), glowM(col), 0, 14.2, 13.2, d);
+      for (let i = 0; i < 4; i++) add(C(2.2, 2.2, 1.6, 12), M('#9AA3B2', { metalness: .8 }), -16 + i * 10.6, 17.8, -4, d);
+      add(C(.3, .45, 15, 8), M('#D9DDE3'), -19, 24.5, -7, d); add(C(1.5, 1.5, .25, 16), M('#FFD21F', { emissive: '#B8860B', emissiveIntensity: 1.2 }), -19, 32.2, -7, d);
+      add(B(9, 6.4, 2.4), M('#151a26'), 0, 3.2, 13.6, d); add(B(9.6, .7, .5), glowM(col), 0, 6.8, 13.6, d);
+      add(C(1.1, 1.3, 1.6, 12), M('#FFD21F', { metalness: .4, emissive: '#B8860B', emissiveIntensity: .8 }), 0, 3.8, 14.9, d);
+      return d; };
+    dcBuild(1, -70, '#7FD8FF'); dcBuild(2, 70, '#FFD21F');
+    const b1 = banner('ДАТА-ЦЕНТР ИИ №1', 'обучение ИИ', -70, 22.5, 6.6, 46); b1.userData.marsDc = 1;
+    const b2 = banner('ДАТА-ЦЕНТР ИИ №2', 'ускорение ИИ', 70, 22.5, 6.6, 46); b2.userData.marsDc = 2;
+    add(C(3, 5.4, 10, 16), M('#3C4558', { metalness: .6 }), 0, 5, -34); add(C(5.4, 6.6, 1.2, 24), M('#4A5468', { metalness: .5 }), 0, 10.6, -34);
+    const coreMat = new THREE.MeshStandardMaterial({ color: '#7FD8FF', emissive: '#3fb0ff', emissiveIntensity: 2.2, roughness: .2 });
+    const core = add(new THREE.IcosahedronGeometry(8, 2), coreMat, 0, 27, -34);
+    const rings = [0, 1, 2].map(k => { const rr = add(new THREE.TorusGeometry(11 + k * 2.6, .28, 8, 64), glowM(['#FFD21F', '#7FD8FF', '#FF7A45'][k]), 0, 27, -34); rr.rotation.x = 1.1 + k * .5; return rr; });
+    const w1 = fig('программист', -22, 18, 1.3, .4); lab('👩‍💻 Инженер ИИ', -22, 4.6, 18, false);
+    const w2 = fig('программист', 22, 18, 1.3, -.4); lab('🧑‍💻 Инженер ИИ', 22, 4.6, 18, false);
+    lab('👆 Нажми на дата-центр', 0, 15, 46, true).scale.multiplyScalar(2.2);
+    banner('МАРС', 'дата-центры ИИ Доброго мира', 0, 8, 62, 46);
+    g.add(new THREE.AmbientLight('#FFB199', .75)); const sun = new THREE.DirectionalLight('#FFE1CC', 2.4); sun.position.set(140, 200, 170); g.add(sun);
+    EV.mars = { g, core, coreMat, rings, aiSpeed: 0, fans: [] };
   } else if (kind === 'village') {  // «Добрая деревня» за тоннелем (идея помощника мэра Владимира): свинки, коровы, сад, речка с корабликом
     add(C(60, 60, .6, 64), M('#7CC36E'), 0, -.3, 0); add(C(60.5, 56, 8, 64), M('#8D6E63'), 0, -4.6, 0);
     const riv = new THREE.Shape(); riv.moveTo(-60, 8); riv.bezierCurveTo(-20, 18, 10, -2, 60, 10); riv.lineTo(60, 17); riv.bezierCurveTo(10, 5, -20, 25, -60, 15);
@@ -1933,6 +1971,7 @@ function evAnim(t) { const E_ = EV[inRoom && inRoom.ev]; if (!E_) return;
     if (E_.sp) { E_.sp.core.rotation.y = t * .5; E_.sp.rings.forEach((r, k) => r.rotation.z = t * (.4 + k * .2)); }
     if (inRoom.ev === 'spaceport' && EV.band) { const B_ = EV.band; B_.band.forEach((p, i) => { const u = p.userData; if (u.A2) u.A2.rotation.x = -.9 + Math.sin(t * 12 + i) * .45; if (u.A1) u.A1.rotation.x = -1.2; p.rotation.y = Math.sin(t * 1.5 + i * 2) * .2; p.position.y = 1.35 + Math.abs(Math.sin(t * 4 + i)) * .08; });
       B_.notes.forEach((n, i) => { const k = (t * .35 + i / B_.notes.length) % 1; n.position.set(B_.x + Math.sin(i * 2.1 + t) * 4, 4 + k * 7, B_.z + Math.cos(i * 1.7) * 1.5); n.material.opacity = 1 - k; }); } }
+  if (E_.marsCore) { const sp = .5 + (E_.aiSpeed || 0) / 100 * 2.5; E_.marsCore.rotation.y = t * sp; E_.marsCore.rotation.x = Math.sin(t * .5) * .2; E_.marsRings.forEach((r_, k) => r_.rotation.z = t * sp * (.45 + k * .25)); E_.marsCoreMat.emissiveIntensity = 1.8 + Math.sin(t * 3) * .4 + (E_.aiSpeed || 0) * .012; }
   for (const p of E_.fans) { const u = p.userData, s = t * 5 + p.position.x; u.A1.rotation.z = -2.3 + Math.sin(s) * .5; u.A2.rotation.z = 2.3 - Math.sin(s + 1) * .5; p.position.y = (p.userData.y0 ??= p.position.y) + Math.abs(Math.sin(s)) * .08; }
   if (E_.boxers) { E_.boxers.forEach((p, i) => { const u = p.userData, s = t * 7 + i * 2.1; u.A1.rotation.x = -1.4 - Math.max(0, Math.sin(s)) * .6; u.A2.rotation.x = -1.4 - Math.max(0, Math.sin(s + 1.6)) * .6; p.position.x = (i ? 1 : -1) * (1 + Math.sin(t * 1.5) * .25); p.position.y = .86 + Math.abs(Math.sin(t * 6 + i)) * .06; });
     E_.bags.forEach((b, i) => { b.rotation.z = Math.sin(t * 3 + i) * .18; }); }
@@ -1940,15 +1979,15 @@ function evAnim(t) { const E_ = EV[inRoom && inRoom.ev]; if (!E_) return;
     E_.ball.position.set(Math.sin(t * 1.3) * 5, .35 + Math.abs(Math.sin(t * 3)) * 1, Math.sin(t * .8) * 2.5); E_.ball.rotation.x = t * 6; } }
 function enterEvent(kind, host, nicks) { closeCard(); if (!evG[kind]) { evG[kind] = buildEvent(kind, host, nicks); scene.add(evG[kind]); } evG[kind].visible = true;
   roomPrev = { fog: scene.fog, bg: scene.background, camP: camera.position.clone(), tg: controls.target.clone(), minD: controls.minDistance, maxD: controls.maxDistance, minP: controls.minPolarAngle, maxP: controls.maxPolarAngle };
-  W.world.visible = false; W.sun.visible = false; scene.fog = null; scene.background = new THREE.Color(kind === 'gym' ? '#1b1f3a' : kind === 'space' ? '#02030A' : kind === 'spaceport' ? '#F2C79A' : '#8ED2FF'); $('labels').style.display = 'none'; inRoom = { lobby: true, ev: kind, r: { nick: host } }; fly = null; controls.autoRotate = false;
-  controls.minDistance = 3; controls.maxDistance = 40; controls.minPolarAngle = .2; controls.maxPolarAngle = 1.5; if (kind === 'spaceport' || kind === 'space') Object.assign(controls, { minDistance: 0, maxDistance: 5000, minPolarAngle: 0, maxPolarAngle: Math.PI }); controls.target.set(0, Y0 + 1, 0); camera.position.set(kind === 'gym' ? 8 : 16, Y0 + (kind === 'gym' ? 5 : 10), kind === 'gym' ? 9 : 18); camera.lookAt(controls.target);
-  document.body.classList.add('inroom'); $('roomT').textContent = kind === 'gym' ? 'Зал единоборств · ' + host : 'Турнир в Бишкек Арене'; }
+  W.world.visible = false; W.sun.visible = false; scene.fog = null; scene.background = new THREE.Color(kind === 'gym' ? '#1b1f3a' : kind === 'space' ? '#02030A' : kind === 'mars' ? '#150806' : kind === 'spaceport' ? '#F2C79A' : '#8ED2FF'); $('labels').style.display = 'none'; inRoom = { lobby: true, ev: kind, r: { nick: host } }; fly = null; controls.autoRotate = false;
+  controls.minDistance = 3; controls.maxDistance = 40; controls.minPolarAngle = .2; controls.maxPolarAngle = 1.5; if (kind === 'spaceport' || kind === 'space' || kind === 'mars') Object.assign(controls, { minDistance: 0, maxDistance: 5000, minPolarAngle: 0, maxPolarAngle: Math.PI }); controls.target.set(0, Y0 + 1, 0); camera.position.set(kind === 'gym' ? 8 : 16, Y0 + (kind === 'gym' ? 5 : 10), kind === 'gym' ? 9 : 18); camera.lookAt(controls.target);
+  document.body.classList.add('inroom'); $('roomT').textContent = kind === 'gym' ? 'Зал единоборств · ' + host : kind === 'mars' ? '🔴 Марс · дата-центры ИИ Доброго мира' : 'Турнир в Бишкек Арене'; }
 function enterRoom(o) { closeCityView(); wishWalkHide(); cinemaStop(); sel = o; closeCard(); if (roomG && roomG.userData.id !== o.r.id) { scene.remove(roomG); roomG = null; } if (!roomG) { roomG = buildRoom(o); scene.add(roomG); } roomG.visible = true;
   roomPrev = { fog: scene.fog, bg: scene.background, camP: camera.position.clone(), tg: controls.target.clone(), minD: controls.minDistance, maxD: controls.maxDistance, minP: controls.minPolarAngle, maxP: controls.maxPolarAngle };
   W.world.visible = false; W.sun.visible = false; scene.fog = null; scene.background = new THREE.Color('#1b1f3a'); $('labels').style.display = 'none'; inRoom = o; fly = null; controls.autoRotate = false;
   controls.minDistance = 1; controls.maxDistance = 2.8; controls.minPolarAngle = .5; controls.maxPolarAngle = 1.75; controls.target.set(0, Y0 + 1.2, -2.2); camera.position.set(1.1, Y0 + 1.85, 1.2); camera.lookAt(controls.target);
   document.body.classList.add('inroom'); $('roomT').textContent = o.r.nick + (o.r.details && o.r.details.winner ? ' · победитель «Золотого ключика»' : ' · ' + (o.r.address || 'мой дом')); $('roomT').insertAdjacentHTML('beforeend', '<br><small style="font-weight:600;font-size:12px">🎨 Обставь свою комнату: напиши в комментарии «КОМНАТА: синие стены, кот, гитара»</small>'); sound(); beep(523, .12, 'triangle'); beep(784, .15, 'triangle', .06, .12); beep(1047, .25, 'triangle', .06, .26); }
-function exitRoom(noFly) { if (!inRoom) return; if (inRoom.lobby) { inRoom = null; if (lobbyG) lobbyG.visible = false; if (partyG) partyG.visible = false; for (const k in evG) evG[k].visible = false; W.world.visible = true; W.sun.visible = true; scene.fog = roomPrev.fog; scene.background = roomPrev.bg; $('labels').style.display = ''; Object.assign(controls, { minDistance: roomPrev.minD, maxDistance: roomPrev.maxD, minPolarAngle: roomPrev.minP, maxPolarAngle: roomPrev.maxP }); document.body.classList.remove('inroom'); camera.position.copy(roomPrev.camP); controls.target.copy(roomPrev.tg); return; } const o = inRoom; inRoom = null; roomG.visible = false; W.world.visible = true; W.sun.visible = true; scene.fog = roomPrev.fog; scene.background = roomPrev.bg; $('labels').style.display = '';
+function exitRoom(noFly) { if (!inRoom) return; document.body.classList.remove('mars-mode'); marsSetSky(false); $('roomExit').textContent = '← Выйти из дома'; if (inRoom.lobby) { inRoom = null; if (lobbyG) lobbyG.visible = false; if (partyG) partyG.visible = false; for (const k in evG) evG[k].visible = false; W.world.visible = true; W.sun.visible = true; scene.fog = roomPrev.fog; scene.background = roomPrev.bg; $('labels').style.display = ''; Object.assign(controls, { minDistance: roomPrev.minD, maxDistance: roomPrev.maxD, minPolarAngle: roomPrev.minP, maxPolarAngle: roomPrev.maxP }); document.body.classList.remove('inroom'); camera.position.copy(roomPrev.camP); controls.target.copy(roomPrev.tg); return; } const o = inRoom; inRoom = null; roomG.visible = false; W.world.visible = true; W.sun.visible = true; scene.fog = roomPrev.fog; scene.background = roomPrev.bg; $('labels').style.display = '';
   Object.assign(controls, { minDistance: roomPrev.minD, maxDistance: roomPrev.maxD, minPolarAngle: roomPrev.minP, maxPolarAngle: roomPrev.maxP }); document.body.classList.remove('inroom'); renderer.shadowMap.needsUpdate = true; const hv = houseView(o); camera.position.copy(roomPrev.camP); controls.target.copy(roomPrev.tg); if (!noFly) flyTo(hv.t, hv.p, 900); }
 $('roomExit').onclick = exitRoom; addEventListener('keydown', e => { if (inRoom && e.key === 'Escape') exitRoom(); });
 // ---- «Дом на окраине»: вход → вид на весь город сверху ----
@@ -2326,6 +2365,87 @@ $('hubBtn').onclick = hubOpen;
 function nyCountTick() { const el = $('nyCount'); if (!el) return; const t = new Date(2027, 0, 1, 0, 0, 0) - Date.now(); if (t <= 0) { el.textContent = '🎉 С Новым 2027 годом!'; return; } const d = Math.floor(t / 86400000), h = Math.floor(t / 3600000) % 24, m = Math.floor(t / 60000) % 60, s = Math.floor(t / 1000) % 60; el.textContent = '🎄 До Нового 2027 года: ' + d + ' дн ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
 setInterval(nyCountTick, 1000); nyCountTick();
 renderLvl(); wxApply(); compassInit(); mmEnsure();
+
+/* ================= 🔴 МАРС: РАКЕТА В ЦЕНТРЕ + 2 ДАТА-ЦЕНТРА ИИ + ОБУЧЕНИЕ ИИ ================= */
+var marsRocketG = null;
+const MARS_AI_KEY = 'dc_mars_ai';
+const MARS_AI_TASKS = [
+  { id: 'a1', dc: 1, q: 'Какое слово доброе?', a: ['Спасибо', 'Уйди', 'Не мешай'], ok: 0 },
+  { id: 'a2', dc: 1, q: 'Как благодарят за помощь?', a: ['Спасибо!', 'Быстрее!', 'Дай ещё!'], ok: 0 },
+  { id: 'a3', dc: 1, q: 'Что относится к добрым делам?', a: ['Помочь бабушке', 'Сломать скамейку', 'Пугать кошку'], ok: 0 },
+  { id: 'a4', dc: 1, q: 'Как вежливо поздороваться?', a: ['Здравствуйте!', 'Эй ты!', 'Молчать'], ok: 0 },
+  { id: 'a5', dc: 1, q: 'Чему учит ИИ Доброго мира?', a: ['Добрым делам', 'Плохим поступкам', 'Лени'], ok: 0 },
+  { id: 'b1', dc: 2, q: 'Ускоряем ИИ: 2 + 2 = ?', a: ['4', '5', '3'], ok: 0 },
+  { id: 'b2', dc: 2, q: 'Продолжи ряд: 2, 4, 6, …', a: ['8', '7', '9'], ok: 0 },
+  { id: 'b3', dc: 2, q: 'Сколько будет 5 × 3?', a: ['15', '10', '8'], ok: 0 },
+  { id: 'b4', dc: 2, q: 'Кто считает быстрее всех?', a: ['ИИ', 'Улитка', 'Кошка'], ok: 0 },
+  { id: 'b5', dc: 2, q: 'Найди лишнее число: 2, 4, 7, 8', a: ['7', '2', '8'], ok: 0 }
+];
+function marsAiGet() { try { const o = JSON.parse(localStorage.getItem(MARS_AI_KEY) || '{}'); const d = (o && o.done && typeof o.done === 'object') ? o.done : {}; return { done: d }; } catch (e) { return { done: {} }; } }
+function marsAiSave(s) { try { localStorage.setItem(MARS_AI_KEY, JSON.stringify(s)); } catch (e) {} }
+function marsProgSync() { const st = marsAiGet(); const tot = MARS_AI_TASKS.length, done = MARS_AI_TASKS.filter(t => st.done[t.id]).length, pct = Math.round(done / tot * 100); const el = $('marsProg'); if (el) el.textContent = '⚡ Ускорение ИИ: ' + pct + '% · обучено ' + done + ' / ' + tot; if (EV.mars) EV.mars.aiSpeed = pct; return { done, pct }; }
+var marsDcCur = 1;
+function marsOpenDc(n) {
+  marsDcCur = n === 2 ? 2 : 1; const st = marsAiGet(), tot = MARS_AI_TASKS.length, doneN = MARS_AI_TASKS.filter(t => st.done[t.id]).length, pct = Math.round(doneN / tot * 100);
+  const list = MARS_AI_TASKS.filter(t => t.dc === marsDcCur).map(t => {
+    if (st.done[t.id]) return '<div style="margin:6px 0;padding:8px 10px;border-radius:12px;background:#e8f7ee;font:700 13px system-ui">✅ ' + t.q + '</div>';
+    return '<div style="margin:6px 0;padding:8px 10px;border-radius:12px;background:#f3f4fa;font:700 13px system-ui">' + t.q + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + t.a.map((x, i) => '<button type="button" data-ai-t="' + t.id + '" data-ai-a="' + i + '" style="border:0;border-radius:10px;padding:8px 10px;font:800 12.5px system-ui;cursor:pointer;background:#FFD21F;color:#1d2340">' + x + '</button>').join('') + '</div></div>';
+  }).join('');
+  const head = marsDcCur === 1 ? '🏭 Дата-центр ИИ №1 · Обучение' : '🏭 Дата-центр ИИ №2 · Ускорение';
+  showDialog('marsDcD', '<h2>' + head + '</h2><div style="' + CARD_CSS + '">⚡ Ускорение ИИ: <b>' + pct + '%</b> · обучено заданий: <b>' + doneN + ' / ' + tot + '</b><br>Выполняй задания — и ИИ Доброго мира станет быстрее!</div>' + list + closeBtn());
+  document.querySelectorAll('#marsDcD [data-ai-t]').forEach(b => b.onclick = () => marsAnswer(b.dataset.aiT, +b.dataset.aiA));
+  marsProgSync();
+}
+function marsAnswer(id, a) {
+  const t = MARS_AI_TASKS.find(x => x.id === id); if (!t) return; const st = marsAiGet(); if (st.done[id]) return;
+  if (a !== t.ok) { toast('🤔 ИИ задумался… Попробуй ещё раз!'); try { beep(196, .1, 'square'); } catch (e) {} return; }
+  st.done[id] = 1; marsAiSave(st); const w = walletGet(); w.cash += 20; walletSave(w); xpAdd(5);
+  try { beep(880, .08, 'triangle'); beep(1175, .12, 'triangle', .06, .08); } catch (e) {}
+  const pr = marsProgSync();
+  if (pr.pct >= 100) { toast('🚀 ИИ ускорен на 100%! +20 ДК и +5 XP'); try { fireworksShow(); } catch (e) {} } else toast('🧠 ИИ обучился! +20 ДК и +5 XP · Ускорение ИИ: ' + pr.pct + '%');
+  marsOpenDc(t.dc);
+}
+function marsRocketBuild() {
+  const g = new THREE.Group();
+  const M = (c, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .45, metalness: .25, ...x });
+  const add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); par.add(m); return m; };
+  add(new THREE.CylinderGeometry(4.4, 4.7, .5, 32), M('#8C8F96', { metalness: .4 }), 0, .25, 0);
+  add(new THREE.CylinderGeometry(3.5, 3.5, .16, 32), M('#4B4F57'), 0, .58, 0);
+  add(new THREE.TorusGeometry(3.9, .12, 8, 40), M('#FFD21F', { emissive: '#B8860B', emissiveIntensity: .7 }), 0, .52, 0).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; add(new THREE.CylinderGeometry(.12, .12, 1.2, 6), M('#6E7380'), Math.sin(a) * 4, .6, Math.cos(a) * 4); }
+  add(new THREE.CylinderGeometry(.9, 1.25, 1.0, 20), M('#444B55', { metalness: .7 }), 0, 1.6, 0);
+  const flame = add(new THREE.ConeGeometry(.85, 1.2, 16), new THREE.MeshBasicMaterial({ color: '#FFB21F', transparent: true, opacity: .9 }), 0, 1.05, 0); flame.rotation.x = Math.PI;
+  add(new THREE.CylinderGeometry(1.5, 1.7, 8, 24), M('#F7F7FA', { roughness: .3, metalness: .35 }), 0, 6.1, 0);
+  add(new THREE.CylinderGeometry(1.52, 1.52, .7, 24), M('#D62828'), 0, 6.6, 0);
+  add(new THREE.CylinderGeometry(1.57, 1.57, .35, 24), M('#D62828'), 0, 4.5, 0);
+  add(new THREE.ConeGeometry(1.5, 3.4, 24), M('#D62828', { roughness: .35, metalness: .3 }), 0, 11.8, 0);
+  add(new THREE.CylinderGeometry(.58, .58, .16, 22), M('#9AA3B2', { metalness: .8, roughness: .2 }), 0, 8.4, 1.48).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(.42, .42, .18, 22), M('#73D2FF', { emissive: '#2AA7FF', emissiveIntensity: 1.6 }), 0, 8.4, 1.5).rotation.x = Math.PI / 2;
+  for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + Math.PI / 6; const fin = add(new THREE.BoxGeometry(.2, 2.8, 1.8), M('#D62828'), Math.sin(a) * 1.85, 3.3, Math.cos(a) * 1.85); fin.rotation.y = a; }
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const cx = cv.getContext('2d'); cx.fillStyle = 'rgba(255,210,31,.97)'; cx.beginPath(); cx.roundRect(6, 6, 500, 84, 28); cx.fill(); cx.fillStyle = '#1d2340'; cx.font = '900 44px Arial'; cx.textAlign = 'center'; cx.fillText('🚀 НА МАРС', 256, 62);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false })); sp.scale.set(7.4, 1.39, 1); sp.position.set(0, 15.4, 0); sp.renderOrder = 9; g.add(sp);
+  g.position.set(0, 0, -10); g.userData.flame = flame;
+  return g;
+}
+marsRocketG = marsRocketBuild(); W.world.add(marsRocketG);
+function marsSetSky(hide) { try { scene.traverse(o => { if (o.isMesh && o.material && o.material.uniforms && o.material.uniforms.turbidity) o.visible = !hide; }); } catch (e) {} }
+function enterMars() {
+  if (walk) walkStop();
+  closeCityView(); wishWalkHide(); cinemaStop(); closeCard();
+  enterEvent('mars', 'Марс', {});
+  marsSetSky(true);
+  document.body.classList.add('mars-mode'); $('roomExit').textContent = '← Вернуться в город';
+  const asp = innerWidth / innerHeight || 1.4, D = Math.max(250, 128 / (Math.tan(20 * Math.PI / 180) * asp));
+  Object.assign(controls, { minDistance: 15, maxDistance: 2500, minPolarAngle: .05, maxPolarAngle: Math.PI * .49 });
+  controls.target.set(0, Y0 + 16, 0); camera.position.set(0, Y0 + D * .42, D); controls.update();
+  marsProgSync();
+  toast('🚀 Поехали! Ты на Марсе — нажми на дата-центр ИИ и обучи его');
+  try { beep(392, .12, 'triangle'); beep(784, .18, 'triangle', .08, .12); } catch (e) {}
+}
+function marsTick(t) { if (marsRocketG) { const fl = marsRocketG.userData.flame; if (fl) fl.scale.y = .82 + Math.sin(t * 16) * .18; } }
+$('marsDcs').addEventListener('click', e => { const b = e.target.closest('[data-mars-dc]'); if (b) marsOpenDc(+b.dataset.marsDc); });
+try { window.__mars = { enter: enterMars, open: marsOpenDc, state: marsAiGet, rocket: () => marsRocketG, screen: () => { const v = new THREE.Vector3(0, 7, 0).applyMatrix4(marsRocketG.matrixWorld).project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; }, rayTest: (x, y) => { const p2 = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(p2, camera); const hits = ray.intersectObjects([marsRocketG], true); return { n: hits.length, types: hits.slice(0, 3).map(h => h.object.type), dist: hits[0] ? hits[0].distance : null, cam: !!ray.camera }; }, dcScreen: (n) => { const v = new THREE.Vector3(n === 1 ? -70 : 70, 9, 0).applyMatrix4(EV.mars.g.matrixWorld).project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; } }; } catch (e) {}
 try { if (localStorage.getItem('dc_autolight') === '1') { const seq = ['day', 'gold', 'dusk', 'night']; let i = 0; dnTimer = setInterval(() => { i = (i + 1) % seq.length; setLight(seq[i]); }, 15000); } } catch (e) {}
 /* ================= /20 НОВЫХ МЕХАНИК ================= */
 
@@ -2632,7 +2752,7 @@ const NY50 = [
   try { window.__ny50 = { open: ny50Open, list: NY50, get: ny50Get }; } catch (e) {}
 })();
 
-const clampRoom = () => { if (inRoom.ev === 'spaceport' || inRoom.ev === 'space') return; if (inRoom.ev === 'village') { const P = camera.position; P.x = Math.max(-150, Math.min(150, P.x)); P.z = Math.max(-150, Math.min(150, P.z)); P.y = Math.max(Y0 + 1.5, Math.min(Y0 + 130, P.y)); return; } if (inRoom.lobby) { camera.position.x = Math.max(-16, Math.min(16, camera.position.x)); camera.position.z = Math.max(-16, Math.min(16, camera.position.z)); camera.position.y = Math.max(Y0 + .6, Math.min(Y0 + 14, camera.position.y)); return; } camera.position.x = Math.max(-3.7, Math.min(3.7, camera.position.x)); camera.position.z = Math.max(-4.2, Math.min(4.2, camera.position.z)); camera.position.y = Math.max(Y0 + .4, Math.min(Y0 + 2.9, camera.position.y)); };
+const clampRoom = () => { if (inRoom.ev === 'spaceport' || inRoom.ev === 'space' || inRoom.ev === 'mars') return; if (inRoom.ev === 'village') { const P = camera.position; P.x = Math.max(-150, Math.min(150, P.x)); P.z = Math.max(-150, Math.min(150, P.z)); P.y = Math.max(Y0 + 1.5, Math.min(Y0 + 130, P.y)); return; } if (inRoom.lobby) { camera.position.x = Math.max(-16, Math.min(16, camera.position.x)); camera.position.z = Math.max(-16, Math.min(16, camera.position.z)); camera.position.y = Math.max(Y0 + .6, Math.min(Y0 + 14, camera.position.y)); return; } camera.position.x = Math.max(-3.7, Math.min(3.7, camera.position.x)); camera.position.z = Math.max(-4.2, Math.min(4.2, camera.position.z)); camera.position.y = Math.max(Y0 + .4, Math.min(Y0 + 2.9, camera.position.y)); };
 const WIN = W.residents.find(o => o.r.details && o.r.details.winner);
 
 // ---- свет по цветовому кругу: тёплый ключевой свет против холодной тени (дополнительные цвета) ----
@@ -2657,9 +2777,9 @@ const loop = () => {
   const t = clock.getElapsedTime();
   if (fly) { const u = Math.min(1, (performance.now() - fly.t0) / fly.ms), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     controls.target.lerpVectors(fly.a.t, fly.b.t, e); camera.position.lerpVectors(fly.a.p, fly.b.p, e); if (u >= 1) { const d = fly.done; fly = null; d && d(); } }
-  const r2 = Math.hypot(controls.target.x, controls.target.z); if (r2 > R && !REC && !(inRoom && (inRoom.ev === 'space' || inRoom.ev === 'spaceport'))) {  // в записи роликов и в космосе камера смотрит куда угодно
+  const r2 = Math.hypot(controls.target.x, controls.target.z); if (r2 > R && !REC && !(inRoom && (inRoom.ev === 'space' || inRoom.ev === 'spaceport' || inRoom.ev === 'mars'))) {  // в записи роликов и в космосе камера смотрит куда угодно
     controls.target.x *= R / r2; controls.target.z *= R / r2; }
-  W.update(t); if (WIN && WIN.g.userData.key) WIN.g.userData.key.rotation.y = t * 2; if (W.dropsActive()) renderer.shadowMap.needsUpdate = true;
+  W.update(t); marsTick(t); if (WIN && WIN.g.userData.key) WIN.g.userData.key.rotation.y = t * 2; if (W.dropsActive()) renderer.shadowMap.needsUpdate = true;
   if (sel && knock && performance.now() - knock < 900) { const k = (performance.now() - knock) / 900; sel.door.rotation.y = Math.sin(k * 40) * .08 * (1 - k); }
   if (!fly && !sel && !walk && !raid && performance.now() - idleT > 7000) controls.autoRotate = true;  // в покое остров медленно вращается
   if (walk) walkTick(); else controls.update();
