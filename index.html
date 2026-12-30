@@ -146,6 +146,7 @@ body.ny-hat #nyHat{display:block}
   <div class="sub">Название выбирают добрики. У каждого — свой дом и адрес.</div>
   <div id="nyCount" style="margin:6px 0 0;padding:7px 10px;border-radius:12px;background:#1d2340;color:#FFD21F;font:800 13px system-ui;text-align:center">🎄 До Нового 2027 года…</div>
   <div id="lvlBadge" style="margin:4px 0 0;padding:5px 10px;border-radius:12px;background:#eef2ff;color:#2c47b0;font:800 12px system-ui;text-align:center">🏅 Ур. 1 · 0 XP</div>
+  <div id="betaBadge" hidden style="margin:4px 0 0;padding:5px 10px;border-radius:12px;background:linear-gradient(135deg,#e3f2fd,#ede7f6);color:#4527a0;font:800 12px system-ui;text-align:center">🧪 Бета-тестер</div>
   <div class="stats">
     <div class="stat"><b id="sR">0</b><span>добриков</span></div>
     <div class="stat"><b id="sB">0</b><span>зданий</span></div><div class="stat"><b id="sF">0</b><span>подписчиков</span></div>
@@ -2695,4 +2696,7 @@ if (REC) { window.recFrame = t => { window.__T = t; loop(); }; window.__api = { 
   window.__panelMin=set;
   set(true);  // на телефоне панель свёрнута, карта видна
 })();</script>
+<script>
+(function(){var b=document.getElementById('betaBadge');if(!b)return;var isBeta=(location.hostname==='kutlinev2015-netizen.github.io'&&location.pathname.indexOf('/dobry-mir-beta')===0)||/[?&]beta(=1)?(&|$)/.test(location.search);if(isBeta)b.hidden=false;})();
+</script>
 </body></html>
