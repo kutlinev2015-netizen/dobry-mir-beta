@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Добрая карта · Город</title>
+<meta name="description" content="Город подписчиков @dobrocard.city. Найди свой дом по нику.">
+<meta property="og:title" content="Добрая карта · Город"><meta property="og:description" content="Найди свой дом по нику"><meta property="og:image" content="https://dobrocard-media.vercel.app/city/og.jpg">
+<meta name="theme-color" content="#8EC9F5">
+<!-- Плоская карта (Canvas 2D) для телефонов без 3D: режим блокировки iOS, старые устройства. -->
+<style>
+:root{--ink:#1d2340;--muted:#6b7190;--card:rgba(255,255,255,.94);--blue:#3A57C4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#8EC9F5}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.panel{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));max-width:430px;background:var(--card);border-radius:22px;padding:12px 14px;box-shadow:0 8px 30px rgba(20,30,70,.18);z-index:5}
+h1{margin:0;font-size:20px;font-weight:800}.sub{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+.stats{display:flex;gap:14px;align-items:flex-end}.stat b{display:block;font-size:24px;line-height:1}.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.goal{flex:1;font-size:11.5px;color:var(--muted)}.ctry{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ctry span{background:#eef0f7;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--ink)}.ctry .empty{color:var(--muted);font-weight:500;font-size:11.5px}.bar{height:7px;border-radius:6px;background:#e7e9f2;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFD21F,#F57C2A)}
+.search{display:flex;gap:8px;margin-top:10px}.search input{flex:1;min-width:0;border:1.5px solid #dfe2ee;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
+button{font:inherit;cursor:pointer}.search button{border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;padding:0 16px}
+.res div{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px}.res small{color:var(--muted)}
+.links{display:flex;gap:14px;margin-top:8px;font-size:13px;flex-wrap:wrap}.links a{color:var(--blue);font-weight:600;text-decoration:none;cursor:pointer}
+.card{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:430px;background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 10px 30px rgba(20,30,70,.25);display:none;z-index:5}
+.card .n{font-size:21px;font-weight:800;word-break:break-all;padding-right:30px}.card .a{font-size:16px;margin-top:4px}.card .m{color:var(--muted);font-size:13.5px;margin-top:5px}
+.card .x{position:absolute;right:12px;top:10px;border:0;background:#eef0f7;border-radius:50%;width:30px;height:30px}
+.badge{display:inline-block;margin-top:6px;background:linear-gradient(135deg,#FFE27A,#F2A900);color:#3a2600;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
+.acts{display:flex;gap:8px;margin-top:12px}.acts button{flex:1;border:0;border-radius:14px;padding:12px 10px;font-weight:700;font-size:15px}.enter{background:linear-gradient(135deg,#F2A900,#F57C2A);color:#fff}.share{background:#eef0f7;color:var(--ink)}
+.chips{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;z-index:4}.chip{white-space:nowrap;height:44px;border:0;border-radius:14px;padding:0 14px;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 4px 14px rgba(20,30,70,.15);font-weight:600;font-size:14px}
+.zoom{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:4}.zoom button{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.94);font-size:22px;box-shadow:0 4px 14px rgba(20,30,70,.15)}
+dialog{border:0;border-radius:24px;max-width:480px;width:calc(100% - 24px);padding:22px;color:var(--ink)}dialog::backdrop{background:rgba(10,15,40,.5)}.ok{border:0;border-radius:14px;background:var(--ink);color:#fff;padding:12px 20px;font-weight:700}
+.note{font-size:11.5px;color:var(--muted);margin-top:6px}
+.tg-chat{display:block;width:100%;text-align:center;background:#2AABEE;color:#fff!important;padding:10px 12px;border-radius:14px;font-weight:700;margin-top:6px}
+.grow{display:block;margin-top:8px;background:#FFF4D6;color:#3a2600;border-radius:12px;padding:8px 10px;font-size:12.5px;text-decoration:none;font-weight:600;line-height:1.35}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.panel{max-height:44vh;overflow-y:auto;overscroll-behavior:contain}
+.panel .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel .tg{border:0;background:#eef0f7;border-radius:12px;width:38px;height:34px;font-size:16px;flex:none}
+.panel.min .sub,.panel.min .stats,.panel.min .search,.panel.min .res,.panel.min .grow,.panel.min .links,.panel.min .note{display:none}
+.panel.min{padding:8px 12px}.panel.min h1{font-size:17px}
+.res{max-height:22vh;overflow-y:auto}
+.links{flex-wrap:wrap;gap:8px 14px}.tg-chat{flex:1 1 100%;width:auto!important;font-size:13px!important;padding:8px 10px!important}
+.grow{font-size:12px!important;line-height:1.3!important;padding:7px 9px!important}
+@media (max-height:760px){.panel{max-height:40vh}.stat b{font-size:20px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="panel">
+  <h1>Добрая карта · Город</h1>
+  <div class="sub">Название выбирают жители. У каждого — свой дом и адрес.</div>
+  <div class="stats"><div class="stat"><b id="sR">0</b><span>жителей</span></div><div class="stat"><b id="sB">0</b><span>зданий</span></div><div class="stat"><b id="sF">0</b><span>подписчиков</span></div>
+    <div class="goal"><span id="gT"></span><div class="bar"><i id="gB"></i></div></div><div class="ctry" id="ctry"></div></div>
+  <form class="search" id="f"><input id="q" placeholder="Найди дом: @ник, кузница, замок…" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button>Найти</button></form>
+  <div class="res" id="res"></div>
+  <a class="grow" href="https://t.me/dobrocard_city" target="_blank" rel="noopener">🆕 <b>Новенький?</b> Пиши под любым роликом: <b>ДОМ</b>, <b>КВАРТИРА</b> или <b>ЮРТА</b> + профессия. Ищем фермеров, учителей, врачей и предпринимателей. Скоро выборы депутатов → 🏆 Соревнование стран: чья страна наберёт больше жителей? Напиши свою страну в комментарии — твой флаг встанет на счёт!</a>
+  <div class="links"><a id="howBtn">Как получить дом?</a><a class="tg-chat" href="https://t.me/dobrocard_city" target="_blank" rel="noopener">💬 Чат: напиши профессию</a><a href="https://www.instagram.com/dobrocard.city/" target="_blank" rel="noopener">📸 @dobrocard.city</a></div>
+  <div class="note">Упрощённая карта: 3D на этом телефоне недоступно (например, включён режим блокировки).</div>
+</div>
+<div class="card" id="card"><button class="x" id="cx" aria-label="Закрыть">×</button><div class="n" id="cn"></div><div class="a" id="ca"></div><div class="m" id="cm"></div><div id="cb"></div>
+  <div class="acts"><button class="enter" id="enterBtn">🚪 Войти в дом</button><button class="share" id="shareBtn">🔗 Ссылка</button><button class="share" id="storyBtn">📤 В статус</button></div></div>
+<div class="zoom"><button id="zi">+</button><button id="zo">−</button></div>
+<div class="chips" id="chips"></div>
+<dialog id="how"><h2>Как получить дом</h2><ol><li>Подпишись на <b>@dobrocard.city</b>.</li><li>Напиши под любым роликом: <b>ДОМ, ЮРТА, КВАРТИРА</b> и свою профессию.</li><li>В следующей серии твой дом появится в посёлке, а ник — над крышей.</li></ol>
+<p>🏠 Дом не пропадает.<br>💬 Пишешь комментарий — значит согласен, что твой ник появится в ролике и на карте.<br>🤖 Посёлок создан с помощью ИИ.</p><button class="ok" onclick="how.close()">Понятно</button></dialog>
+<dialog id="lock" style="text-align:center"><div style="font-size:54px">🔒</div><h2 id="lockT">Дверь пока закрыта</h2><p id="lockP">Внутри уже готовят комнату.</p><p><b>Двери откроются в одной из следующих серий.</b></p><button class="ok" onclick="lock.close()">Жду!</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const KIND={'утюг':'Дом-утюг','пианино':'Дом-пианино','бургердом':'Дом-бургер','жираф':'Дом-жираф','пельмень':'Дом-пельмень','шлемдом33':'Дом-шлем с бантиком','клубникадом33':'Дом-клубника','книгадом33':'Дом-книга','самсадом33':'Дом-самса','сгущёнкадом33':'Дом-банка','палаткадом33':'Дом-палатка','водопаддом':'Дом-водопад','сушидом':'Дом-суши','гитарадом':'Дом-гитара','коровадом':'Дом-корова','гирляндадом':'Дом-гирлянда','ёлкадом32':'Дом-ёлка','мангал':'Дом-мангал','дом':'Дом','особняк':'Особняк','кузница':'Дом с кузницей','квартира':'Жилой дом','башня':'Небоскрёб','юрта':'Юрта','замок':'Замок','храм':'Мечеть','магазин':'Магазин','мэрия':'Мэрия','парк':'Парк','самолёт':'Дом-самолёт','ананас':'Дом-ананас','аэропорт':'Аэропорт','поросята':'Дом с поросятами','капибара':'Дом с капибарой','белый3':'Белый дом','чёрный':'Чёрный особняк','кошка':'Дом-кошка','бурдж':'Бурдж Халифа','хогвартс':'Замок-школа волшебства','айфон':'Дом-айфон','пирамида':'Пирамида Хеопса','камри':'Дом-Камри','доллары':'Дом из долларов','зубфея':'Стоматология «Зубная фея»','джунгли':'Тропические джунгли','стадион':'Стадион','остановка':'Автобусная остановка','роналду':'Дом-Роналду','домвдоме':'Дом в доме в доме','бункер':'Бункер','майами':'Вилла как в Майами','гта':'Дом в стиле GTA 6','краска':'Дом-краска «Лагуна»','дирижабль':'Дирижабль','воут':'Башня Vought','таунхаус':'Таунхаус с бассейном','футмаг':'Футбольный магазин','дракон':'Скала с чёрным драконом','аэропортny':'Аэропорт · рейс в Нью-Йорк','аудидом':'Дом-Ауди','патрик':'Дом Патрика','автосалон':'Автосалон','бравл':'Дом в стиле Brawl Stars','энергозаправка':'Заправка энергии','гигант':'Самый большой дом','шарики':'Дом на воздушных шариках','анжи':'Анжи Арена','училище':'Музыкальное училище','мечетьпирамида':'Мечеть-пирамида','школа96':'Школа №96','али':'Бизнес-башня АЛИ','принцесса':'Замок принцессы','единоборства':'Зал единоборств'};
+const H={'дом':9,'особняк':11,'кузница':9,'квартира':20,'башня':38,'юрта':6,'замок':24,'храм':20,'магазин':9,'мэрия':22,'парк':2};
+const PROF_IC={'врач':'🩺','повар':'🍳','кузнец':'🔨','электрик':'⚡','пилот':'✈️','футболист':'⚽','строитель':'🏗','программист':'💻','юрист':'⚖️','певец/певица':'🎤','парикмахер':'✂️'};
+const COUNTRY_FLAG={'Россия':'🇷🇺','Казахстан':'🇰🇿','Кыргызстан':'🇰🇬','Узбекистан':'🇺🇿','Таджикистан':'🇹🇯','Беларусь':'🇧🇾','Украина':'🇺🇦','Армения':'🇦🇲','Азербайджан':'🇦🇿','Грузия':'🇬🇪','Турция':'🇹🇷'};
+const WALL=['#F7E3C3','#FBD3B7','#E9F1F7','#FFF4D6','#DDEBD2','#F6D6DE','#D9E7F5'],ROOF=['#C8553D','#7A4E9A','#2F6FB2','#B5462C','#3D8361','#D07A2A'];
+const cv=$('c'),g=cv.getContext('2d');let D,W,Hh,dpr=Math.min(2,devicePixelRatio||1),yOff=0,cam={x:0,z:0,s:4},sel=null;
+const iso=(x,z)=>[(x-z)*.866*cam.s+W/2-(cam.x-cam.z)*.866*cam.s,(x+z)*.5*cam.s+Hh/2+yOff-(cam.x+cam.z)*.5*cam.s];
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,v+a));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+function resize(){W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0);yOff=Math.round(document.querySelector('.panel').offsetHeight*.45);draw()}
+function poly(p,col){g.fillStyle=col;g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill()}
+function block(r){const w=2.4,h=H[r.kind]||9,s=cam.s,wall=WALL[r.id%7],roof=ROOF[r.id%6],A=iso(r.x-w,r.z+w),B=iso(r.x+w,r.z+w),C=iso(r.x+w,r.z-w),Dd=iso(r.x-w,r.z-w),up=h*s*.5;
+  if(r.kind==='юрта'){const[cx,cy]=iso(r.x,r.z);g.fillStyle='#FAF6EE';g.fillRect(cx-w*s*1.1,cy-up*1.2,w*s*2.2,up*1.2);g.beginPath();g.ellipse(cx,cy,w*s*1.1,w*s*.6,0,0,7);g.fill();poly([[cx-w*s*1.25,cy-up*1.2],[cx,cy-up*2.5],[cx+w*s*1.25,cy-up*1.2]],'#C62828');return cy-up*2.5}
+  poly([A,B,[B[0],B[1]-up],[A[0],A[1]-up]],shade(wall,-18));poly([B,C,[C[0],C[1]-up],[B[0],B[1]-up]],shade(wall,-34));
+  if(s>3){g.fillStyle='#FFE7A0';const n=Math.max(1,Math.round(h/9));for(let k=0;k<n;k++){const y=-up*(k+.5)/n;g.fillRect(A[0]*.7+B[0]*.3-s*.4,A[1]*.7+B[1]*.3+y-s*.5,s*.8,s);g.fillRect(A[0]*.3+B[0]*.7-s*.4,A[1]*.3+B[1]*.7+y-s*.5,s*.8,s)}}
+  const T=[A,B,C,Dd].map(p=>[p[0],p[1]-up]);
+  if(['дом','особняк','кузница','мэрия','магазин'].includes(r.kind)){const m1=[(T[0][0]+T[3][0])/2,(T[0][1]+T[3][1])/2-s*3.2],m2=[(T[1][0]+T[2][0])/2,(T[1][1]+T[2][1])/2-s*3.2];
+    poly([T[0],T[1],m2,m1],roof);poly([T[1],T[2],m2],shade(roof,-25));poly([T[3],T[0],m1],shade(roof,10));return Math.min(m1[1],m2[1])}
+  poly(T,r.kind==='башня'?'#B9DDF7':shade(wall,8));
+  if(r.kind==='замок'||r.kind==='храм'){const cx=(T[0][0]+T[2][0])/2,cy=(T[0][1]+T[2][1])/2;poly([[cx-s*2,cy],[cx,cy-s*6],[cx+s*2,cy]],r.kind==='замок'?'#D62839':'#26A69A');return cy-s*6}
+  return Math.min(...T.map(p=>p[1]))}
+function pill(o,x,y,hi){const t=(o.honor?'⭐ '+(o.display?o.display+' · ':''):o.first?'🏅 ':'')+o.nick+(PROF_IC[o.prof]?' '+PROF_IC[o.prof]:'')+(COUNTRY_FLAG[o.country]?' '+COUNTRY_FLAG[o.country]:''),fs=hi?16:Math.max(10,Math.min(14,cam.s*2.2));g.font=`700 ${fs}px -apple-system,Arial`;const w=g.measureText(t).width+16,h=fs+9;
+  g.fillStyle=hi?'#1d2340':(o.first||o.honor)?'#F7C631':'#fff';g.beginPath();g.roundRect?g.roundRect(x-w/2,y-h-6,w,h,h/2):g.rect(x-w/2,y-h-6,w,h);g.fill();g.beginPath();g.moveTo(x-5,y-6);g.lineTo(x+5,y-6);g.lineTo(x,y);g.fill();
+  g.fillStyle=hi?'#fff':(o.first||o.honor)?'#3a2600':'#1d2340';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y-6-h/2+1);return[x-w/2,y-h-6,x+w/2,y]}
+function draw(){if(!D)return;g.fillStyle='#8EC9F5';g.fillRect(0,0,W,Hh);const R=Math.max(50,...D.residents.map(r=>Math.hypot(r.x,r.z)+14)),isl=[];
+  for(let a=0;a<64;a++)isl.push(iso(Math.cos(a/64*6.283)*R,Math.sin(a/64*6.283)*R));
+  g.fillStyle='#8B6B4A';g.beginPath();isl.forEach((p,i)=>i?g.lineTo(p[0],p[1]+cam.s*5):g.moveTo(p[0],p[1]+cam.s*5));g.fill();poly(isl,'#7BC47F');
+  g.strokeStyle='#E3D3B0';g.lineCap='round';g.lineWidth=cam.s*2.4;for(const k in D.centers){if(k==='Центр'||!D.residents.some(r=>r.district===k))continue;const[a,b]=D.centers[k];g.beginPath();g.moveTo(...iso(0,2));g.lineTo(...iso(a,b));g.stroke()}
+  if(D.mayor){const m=D.residents.find(r=>r.kind==='мэрия');if(m){const[x]=iso(m.x,m.z),[,ty]=[0,block(m)];g.font='700 12px Arial';const t='🏛 '+D.mayor.name+' · мэр';const w=g.measureText(t).width+16;g.fillStyle='#F7C631';g.beginPath();g.roundRect?g.roundRect(x-w/2,ty-40,w,22,11):g.rect(x-w/2,ty-40,w,22);g.fill();g.fillStyle='#3a2600';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,ty-29)}}
+  const tops=[...D.residents].sort((p,q)=>(p.x+p.z)-(q.x+q.z)).map(r=>[r,block(r)]),boxes=[];
+  for(const[r,top]of tops.sort((a,b)=>(b[0]===sel)-(a[0]===sel)||(b[0].first?1:0)-(a[0].first?1:0))){const[x]=iso(r.x,r.z),hi=r===sel;if(x<-60||x>W+60||top<-30||top>Hh+30)continue;
+    g.font='700 13px Arial';const w=g.measureText(r.nick).width+30,b=[x-w/2,top-30,x+w/2,top-4];if(!hi&&boxes.some(o=>{const ox=Math.max(0,Math.min(b[2],o[2])-Math.max(b[0],o[0])),oy=Math.max(0,Math.min(b[3],o[3])-Math.max(b[1],o[1]));return ox*oy>.45*(b[2]-b[0])*(b[3]-b[1])}))continue;boxes.push(b);pill(r,x,top-2,hi)}}
+function fly(x,z,s){const a={...cam},b={x,z,s:s||cam.s},T=performance.now();(function st(){const u=Math.min(1,(performance.now()-T)/600),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cam={x:a.x+(b.x-a.x)*e,z:a.z+(b.z-a.z)*e,s:a.s+(b.s-a.s)*e};draw();if(u<1)requestAnimationFrame(st)})()}
+const pts=new Map();let last=null,down=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=null;down=[e.clientX,e.clientY]});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===1){const dx=e.clientX-p[0],dy=e.clientY-p[1],s=cam.s;cam.x-=(dx/.866/s+dy/.5/s)/2;cam.z-=(-dx/.866/s+dy/.5/s)/2;draw()}
+  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)zoom(d/last);last=d}});
+const up=e=>{pts.delete(e.pointerId);last=null};cv.addEventListener('pointerup',e=>{up(e);if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8){let best=null,bd=46;for(const r of D.residents){const[x,y]=iso(r.x,r.z),d=Math.hypot(x-e.clientX,y-cam.s*4-e.clientY);if(d<bd){bd=d;best=r}}if(best)open(best,false)}});
+cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)},{passive:false});
+function zoom(f){cam.s=Math.max(2,Math.min(24,cam.s*f));draw()}
+$('zi').onclick=()=>fly(cam.x,cam.z,Math.min(24,cam.s*1.5));$('zo').onclick=()=>fly(cam.x,cam.z,Math.max(2,cam.s/1.5));
+const norm=s=>s.toLowerCase().replace(/^@/,'').trim(),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const find=q=>{q=norm(q);if(!q)return[];return D.residents.filter(r=>norm(r.nick).includes(q)||(KIND[r.kind]||'').toLowerCase().includes(q)||r.district.toLowerCase().includes(q)||r.prof.toLowerCase().includes(q)||r.address.toLowerCase().includes(q)).slice(0,6)};
+const list=m=>m.map(r=>`<div data-id="${r.id}">${r.first?'🏅'+r.first+' ':''}${esc(r.nick)} <small>· ${esc(r.address)}${r.prof?' · '+esc(r.prof):''}</small></div>`).join('');
+function open(r,move=true){sel=r;$('cn').textContent=r.nick;$('ca').textContent='📍 '+r.address;$('cm').textContent=`${KIND[r.kind]||'Дом'} · ${r.district}${r.prof?' · '+r.prof:''} · в Добром мире с серии ${r.ep}`;
+  $('cb').innerHTML=(r.honor?`<span class="badge">⭐ ${r.honor}</span> `:'')+(r.first?`<span class="badge">🏅 Первый житель №${r.first}</span>`:'');$('card').style.display='block';$('res').innerHTML='';$('q').blur();
+  if(move)fly(r.x,r.z,Math.max(cam.s,12));else draw();try{history.replaceState(null,'','?n='+encodeURIComponent(r.named?norm(r.nick):'id'+r.id))}catch(e){}}
+$('cx').onclick=()=>{sel=null;$('card').style.display='none';draw()};
+$('f').onsubmit=e=>{e.preventDefault();const m=find($('q').value);if(m.length===1)open(m[0]);else $('res').innerHTML=m.length?list(m):'<div><small>Пока не нашли. Напиши комментарий под роликом — дом появится в следующей серии.</small></div>'};
+$('q').oninput=()=>{$('res').innerHTML=$('q').value.trim()?list(find($('q').value)):''};
+$('res').onclick=e=>{const d=e.target.closest('[data-id]');if(d)open(D.residents.find(r=>r.id==d.dataset.id))};
+$('howBtn').onclick=()=>$('how').showModal();
+const LOCK = { 'дом': 'За дверью что-то происходит. Хозяин готовит сюрприз, и пока никто не видел, что внутри.', 'особняк': 'В окнах горит свет, а дверь заперта. Что в этом особняке, узнаешь, когда откроем двери.',  'квартира': 'Квартира закрыта. За стеной уже слышны шаги соседей. Что внутри, раскроем в одной из серий.', 'башня': 'На последнем этаже горит огонёк. Кто там живёт и что видно из окна, узнаешь, когда откроем двери.',  'юрта': 'Войлок, тепло и чай. Внутри юрты уже накрывают на стол. Откроем, когда придёт время.', 'мэрия': 'В здании администрации идёт совещание. Двери откроются, когда выберем депутатов.', 'default': 'Внутри уже готовят комнату, и это пока секрет. Двери откроются в одной из серий.' };
+$('enterBtn').onclick=()=>{if(sel){$('lockP').textContent=LOCK[sel.kind]||LOCK.default;$('lockT').textContent=`${sel.nick}, дверь пока закрыта`;$('lock').showModal()}};
+$('shareBtn').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Мой дом в Доброй карте',url:location.href});else await navigator.clipboard.writeText(location.href)}catch(e){}};
+function storyCard(r){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const g=cv.getContext('2d');
+const grad=g.createLinearGradient(0,0,0,1920);grad.addColorStop(0,'#2a3470');grad.addColorStop(1,'#141a3d');g.fillStyle=grad;g.fillRect(0,0,1080,1920);
+g.textAlign='center';g.font='800 46px -apple-system,Arial';g.fillStyle='#FFD21F';g.fillText('ДОБРАЯ КАРТА · ГОРОД',540,220);
+const flag=COUNTRY_FLAG[r.country]?' '+COUNTRY_FLAG[r.country]:'',prof=PROF_IC[r.prof]?' '+PROF_IC[r.prof]:'';
+g.font='900 78px -apple-system,Arial';g.fillStyle='#fff';g.fillText(r.nick+flag+prof,540,520);
+if(r.honor||r.first){g.font='700 34px Arial';g.fillStyle='#FFD21F';g.fillText(r.honor?'⭐ '+r.honor:'🏅 Первый житель №'+r.first,540,580);}
+g.font='600 40px -apple-system,Arial';g.fillStyle='#d9defa';g.fillText(`${KIND[r.kind]||'Дом'} · ${r.district}`,540,700);g.fillText('📍 '+r.address,540,760);
+if(r.prof)g.fillText('Профессия: '+r.prof,540,820);
+g.font='700 44px -apple-system,Arial';g.fillStyle='#fff';g.fillText('Я живу в этом городе 🏡',540,1500);
+g.font='600 34px -apple-system,Arial';g.fillStyle='#9fb0e8';g.fillText('Найди свой дом: dobrocard-media.vercel.app/city',540,1560);
+g.font='800 38px -apple-system,Arial';g.fillStyle='#FFD21F';g.fillText('@dobrocard.city',540,1650);return cv;}
+$('storyBtn').onclick=async()=>{if(!sel)return;const cv=storyCard(sel),blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));const file=new File([blob],'moy-dom.png',{type:'image/png'});
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Мой дом в Доброй карте'});return;}}catch(e){}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-dom.png';a.click();};
+fetch('residents.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('sR').textContent=d.residents.length;$('sB').textContent=d.buildings;$('sF').textContent=d.followers;
+  $('gT').textContent=`Цель — ${d.goal} жителей: осталось ${Math.max(0,d.goal-d.residents.length)}`;$('gB').style.width=Math.min(100,d.residents.length/d.goal*100)+'%';{const ct=d.countries||{},names=Object.keys(ct),el=$('ctry');el.innerHTML=names.length?names.map(n=>`<span>${COUNTRY_FLAG[n]||'🏳️'} ${n} · ${ct[n]}</span>`).join(''):'<span class="empty">Ещё ни одной страны — напиши первым в комментарии 👇</span>';}
+  $('chips').innerHTML='<button class="chip" data-d="*">🗺 Весь посёлок</button><button class="chip" data-d="first">🏅 Первые 10</button>'+Object.keys(d.centers).filter(k=>d.residents.some(r=>r.district===k)).map(k=>`<button class="chip" data-d="${k}">${k}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='*')return fly(0,0,innerWidth<600?3:5);if(b.dataset.d==='first'){$('res').innerHTML=list(d.residents.filter(r=>r.first).sort((a,b)=>a.first-b.first));return}const[a,z]=d.centers[b.dataset.d];fly(a,z,11)};
+  cam.s=innerWidth<600?3:5;resize();const n=new URLSearchParams(location.search).get('n');if(n){const r=d.residents.find(r=>norm(r.nick)===norm(n)||'id'+r.id===n);if(r)open(r)}});
+addEventListener('resize',resize);
+</script><script>
+(function(){var P=document.querySelector('.panel'),h=P.querySelector('h1');if(!P||!h||P.querySelector('.tg'))return;
+  var hd=document.createElement('div');hd.className='hd';h.parentNode.insertBefore(hd,h);hd.appendChild(h);
+  var b=document.createElement('button');b.className='tg';b.type='button';b.setAttribute('aria-label','Свернуть панель');b.textContent='▴';hd.appendChild(b);
+  var set=function(m){P.classList.toggle('min',m);b.textContent=m?'▾':'▴'};
+  b.addEventListener('click',function(e){e.stopPropagation();set(!P.classList.contains('min'))});
+  var cv=document.getElementById('c');if(cv)cv.addEventListener('pointerdown',function(){set(true)},{passive:true});  // тронул карту — панель прячется
+  window.__panelMin=set;
+})();</script>
+</body></html>
