@@ -993,14 +993,17 @@ function ach100All() { const ny = ny50Get(), got = new Set(achGet()), out = [];
   ACH_EXTRA.forEach(a => { let on = false; try { on = !!a[4](); } catch (e) {} out.push({ id: a[0], ic: a[1], name: a[2], desc: a[3], on }); });
   return out; }
 function ach100Progress() { const a = ach100All(); let n = 0; a.forEach(x => { if (x.on) n++; }); return { n, total: a.length }; }
-function phAchList() { const all = ach100All(), prog = ach100Progress(), n = prog.n, total = prog.total, allDone = n >= total, sher = ny50Sherlock();
-  const row = a => '<div class="row" style="display:flex;gap:8px;align-items:center;padding:8px 10px;margin:4px 0;' + (a.on ? 'background:#1f3a2e' : '') + '"><span style="font-size:20px;flex:none;filter:' + (a.on ? 'none' : 'grayscale(1);opacity:.5') + '">' + a.ic + '</span><span><b>' + esc(a.name) + '</b><small style="display:block;color:#9fb2e6;font:600 11px system-ui">' + esc(a.desc) + (a.on ? ' · ✅ получено' : '') + '</small></span></div>';
+function ach100Groups() { const all = ach100All(), n1 = ACH_LIST.length, n2 = n1 + NY50.length;
+  return [{ ic: '🏙', name: 'Городские', items: all.slice(0, n1) }, { ic: '🎅', name: 'Новогодние', items: all.slice(n1, n2) }, { ic: '🌟', name: 'Рекорды и коллекции', items: all.slice(n2) }]; }
+function achRowHtml(a) { return '<div class="row" style="display:flex;gap:8px;align-items:center;padding:8px 10px;margin:4px 0;' + (a.on ? 'background:#1f3a2e' : '') + '"><span style="font-size:20px;flex:none;filter:' + (a.on ? 'none' : 'grayscale(1);opacity:.5') + '">' + a.ic + '</span><span><b>' + esc(a.name) + '</b><small style="display:block;color:#9fb2e6;font:600 11px system-ui">' + esc(a.desc) + (a.on ? ' · ✅ получено' : '') + '</small></span></div>'; }
+function phAchList() { const prog = ach100Progress(), n = prog.n, total = prog.total, allDone = n >= total, sher = ny50Sherlock();
   let h = '<div class="h1">🏆 Достижения</div><div class="row">Открыто: <b>' + n + ' из ' + total + '</b>' + (sher ? '<br>🕵️ Значок «Сыщик» — за все 50 новогодних чудес' : '') + '</div>';
   if (allDone) h += '<div class="row" style="background:#2c3f1a"><b>🏅 Все ' + total + ' достижений собраны! Ты получил значок «Легенда Доброго мира»!</b><br>Сделай скриншот и пришли его в <a href="https://t.me/dobrocard_city" target="_blank" rel="noopener" style="color:#FFD21F">ТГК</a> или в комментарии под последним видео — и получишь значок. Никуда больше не выкладывай.</div>';
   else h += '<div class="row">Собери все ' + total + ' достижений — за это дают значок «Легенда Доброго мира». Пришли скрин в ТГК или в комментарии под последним видео. Никуда больше не выкладывай.</div>';
-  h += '<div class="h1" style="font-size:14px">Получено (' + n + ')</div>' + (all.filter(a => a.on).map(row).join('') || '<div class="row">Пока ни одного — загляни в «🎅 Новый год»!</div>');
-  h += '<div class="h1" style="font-size:14px">Ещё не получено (' + (total - n) + ')</div>' + all.filter(a => !a.on).map(row).join('');
+  ach100Groups().forEach((g, i) => { const d = g.items.filter(a => a.on).length; h += '<button class="act" data-ph="achsec" data-s="' + i + '" style="display:flex;justify-content:space-between;align-items:center"><span>' + g.ic + ' ' + g.name + '</span><span style="font:700 12px system-ui;color:#FFD21F">' + d + ' / ' + g.items.length + '</span></button>'; });
   h += '<button class="act" data-ph="screen" data-s="home">← Назад</button>'; return h; }
+function phAchSecHtml(i) { const g = ach100Groups()[i]; if (!g) return ''; let h = '<div class="h1">' + g.ic + ' ' + g.name + '</div><div class="row">Открыто: <b>' + g.items.filter(a => a.on).length + ' / ' + g.items.length + '</b></div>';
+  h += g.items.map(achRowHtml).join(''); h += '<button class="act" data-ph="screen" data-s="ach">← К разделам достижений</button>'; return h; }
 function phoneOpen(s) { phScreen = s || 'home'; paintPhone(); const t = $('phTime'); if (t) t.textContent = new Date().toTimeString().slice(0, 5); $('phone').classList.add('on'); }
 function phoneClose() { $('phone').classList.remove('on'); }
 function taxiDestList() {
@@ -1027,6 +1030,8 @@ function paintPhone() {
     scr.innerHTML = phNySecHtml(phSel); return;
   } else if (phScreen === 'ach') {
     h += phAchList();
+  } else if (phScreen === 'achsec') {
+    scr.innerHTML = phAchSecHtml(phSel); return;
   } else if (phScreen === 'taxi') {
     h += '<div class="h1">🚕 Такси «Добрый мир»</div><div class="row">' + walletLine() + '<br><small>Поездка по городу — 30 ДК.</small></div>';
     for (const d of taxiDestList()) h += `<button class="act" data-ph="taxiSel" data-d="${d.id}">${esc(d.name)}<small>${esc(d.sub || '')}</small></button>`;
@@ -1070,6 +1075,7 @@ document.addEventListener('click', e => {
   if (a === 'close') return phoneClose();
   if (a === 'home') return phoneOpen('home');
   if (a === 'screen') return phoneOpen(b.dataset.s);
+  if (a === 'achsec') { phScreen = 'achsec'; phSel = +b.dataset.s; const scA = $('phScr'); if (scA) scA.innerHTML = phAchSecHtml(phSel); return; }
   if (a === 'nysec') return phNyOpenSec(+b.dataset.s);
   if (a === 'nyopen') { const it = (typeof NY50 !== 'undefined') && NY50.find(x => x[0] === b.dataset.k); if (it) { phoneClose(); it[4](it[0]); } return; }
   if (a === 'app') {
